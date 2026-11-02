@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+set -e
+
+echo "🔍 Running pre-commit checks (lint & build)..."
+
+# 1. Lint and format staged files
+pnpm exec lint-staged
+
+# 2. Verify compilation & build
+pnpm --filter bizcore-backend build
+
+echo "✅ Pre-commit checks passed!"

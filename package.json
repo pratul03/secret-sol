@@ -1,0 +1,28 @@
+{
+  "name": "bizcore-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "prepare": "husky",
+    "lint": "pnpm --filter bizcore-backend lint && pnpm --filter bizcore-frontend lint",
+    "lint:backend": "pnpm --filter bizcore-backend lint",
+    "lint:frontend": "pnpm --filter bizcore-frontend lint",
+    "build": "pnpm --filter bizcore-backend build && pnpm --filter bizcore-frontend build",
+    "build:backend": "pnpm --filter bizcore-backend build",
+    "build:frontend": "pnpm --filter bizcore-frontend build",
+    "dev:backend": "pnpm --filter bizcore-backend start:dev",
+    "dev:frontend": "pnpm --filter bizcore-frontend dev",
+    "format": "pnpm --filter bizcore-backend format",
+    "test": "pnpm --filter bizcore-backend test"
+  },
+  "lint-staged": {
+    "backend/src/**/*.ts": [
+      "eslint --config backend/.eslintrc.js --fix",
+      "prettier --write"
+    ]
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^15.4.3"
+  }
+}
