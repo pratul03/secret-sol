@@ -1,0 +1,70 @@
+// HRMS Leave Types, Balances & Requests
+
+model LeaveType {
+  id                  String         @id @default(uuid())
+  companyId           String
+  name                String         // Casual Leave, Sick Leave, Earned Leave
+  code                String         // CL, SL, EL
+  daysPerYear         Decimal        @db.Decimal(5, 2)
+  isCarryForward      Boolean        @default(false)
+  maxCarryForwardDays Decimal?       @default(0) @db.Decimal(5, 2)
+  requiresApproval    Boolean        @default(true)
+  isActive            Boolean        @default(true)
+  createdAt           DateTime       @default(now()) @db.Timestamptz
+  updatedAt           DateTime       @updatedAt @db.Timestamptz
+  deletedAt           DateTime?      @db.Timestamptz
+
+  balances            LeaveBalance[]
+  requests            LeaveRequest[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("leave_types")
+}
+
+model LeaveBalance {
+  id            String    @id @default(uuid())
+  companyId     String
+  employeeId    String
+  leaveTypeId   String
+  year          Int
+  allocatedDays Decimal   @default(0) @db.Decimal(5, 2)
+  usedDays      Decimal   @default(0) @db.Decimal(5, 2)
+  pendingDays   Decimal   @default(0) @db.Decimal(5, 2)
+  balanceDays   Decimal   @default(0) @db.Decimal(5, 2)
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+
+  employee      Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType     LeaveType @relation(fields: [leaveTypeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, leaveTypeId, year])
+  @@index([companyId])
+  @@index([employeeId, year])
+  @@map("leave_balances")
+}
+
+model LeaveRequest {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  leaveTypeId     String
+  startDate       DateTime  @db.Date
+  endDate         DateTime  @db.Date
+  totalDays       Decimal   @db.Decimal(5, 2)
+  reason          String
+  status          String    @default("PENDING") // PENDING, APPROVED, REJECTED, CANCELLED
+  approvedBy      String?
+  approvedAt      DateTime? @db.Timestamptz
+  rejectionReason String?
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @db.Timestamptz
+
+  employee        Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  leaveType       LeaveType @relation(fields: [leaveTypeId], references: [id])
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([companyId, status])
+  @@map("leave_requests")
+}

@@ -1,0 +1,73 @@
+// Manufacturing & Production Models (Feature 601)
+
+model BillOfMaterial {
+  id           String            @id @default(uuid())
+  companyId    String
+  bomNumber    String            // e.g. "BOM-PROD-001"
+  productId    String            // Finished Good Product
+  quantity     Decimal           @default(1) @db.Decimal(18, 4) // Target output quantity e.g. 1 unit
+  version      Int               @default(1)
+  isActive     Boolean           @default(true)
+  instructions String?
+  createdAt    DateTime          @default(now()) @db.Timestamptz
+  updatedAt    DateTime          @updatedAt @db.Timestamptz
+  createdBy    String?
+  deletedAt    DateTime?         @db.Timestamptz
+
+  product      Product           @relation("ProductBomFinishedGood", fields: [productId], references: [id])
+  items        BomItem[]
+  orders       ProductionOrder[]
+
+  @@unique([companyId, bomNumber])
+  @@index([companyId])
+  @@index([productId])
+  @@map("bill_of_materials")
+}
+
+model BomItem {
+  id              String         @id @default(uuid())
+  companyId       String
+  bomId           String
+  productId       String         // Raw Material Product
+  quantity        Decimal        @db.Decimal(18, 4) // Qty of raw material required
+  scrapPercentage Decimal        @default(0) @db.Decimal(5, 2)
+  notes           String?
+  createdAt       DateTime       @default(now()) @db.Timestamptz
+
+  bom             BillOfMaterial @relation(fields: [bomId], references: [id], onDelete: Cascade)
+  product         Product        @relation("ProductBomRawMaterial", fields: [productId], references: [id])
+
+  @@index([bomId])
+  @@index([productId])
+  @@map("bom_items")
+}
+
+model ProductionOrder {
+  id             String          @id @default(uuid())
+  companyId      String
+  orderNumber    String          // e.g. "WO-2026-0001"
+  bomId          String?
+  productId      String          // Finished good being produced
+  warehouseId    String          // Warehouse where raw materials are pulled and finished goods stored
+  targetQuantity Decimal         @db.Decimal(18, 4)
+  actualQuantity Decimal         @default(0) @db.Decimal(18, 4)
+  scrapQuantity  Decimal         @default(0) @db.Decimal(18, 4)
+  status         String          @default("DRAFT") // DRAFT, PLANNED, IN_PROGRESS, COMPLETED, CANCELLED
+  startDate      DateTime?       @db.Date
+  completedDate  DateTime?       @db.Date
+  notes          String?
+  createdAt      DateTime        @default(now()) @db.Timestamptz
+  updatedAt      DateTime        @updatedAt @db.Timestamptz
+  createdBy      String?
+
+  bom            BillOfMaterial? @relation(fields: [bomId], references: [id])
+  product        Product         @relation(fields: [productId], references: [id])
+  warehouse      Warehouse       @relation(fields: [warehouseId], references: [id])
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId])
+  @@index([productId])
+  @@index([warehouseId])
+  @@index([companyId, status])
+  @@map("production_orders")
+}

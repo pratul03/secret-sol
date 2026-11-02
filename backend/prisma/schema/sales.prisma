@@ -1,0 +1,278 @@
+// Sales & Invoicing Models
+
+model SalesOrder {
+  id               String           @id @default(uuid())
+  companyId        String
+  orderNumber      String
+  partyId          String
+  quotationId      String?
+  orderDate        DateTime         @db.Timestamptz
+  expectedDelivery DateTime?        @db.Timestamptz
+  status           String           @default("DRAFT") // DRAFT, CONFIRMED, IN_PROGRESS, SHIPPED, DELIVERED, CANCELLED
+  currency         String           @default("INR")
+  subtotal         Decimal          @default(0) @db.Decimal(18, 4)
+  taxTotal         Decimal          @default(0) @db.Decimal(18, 4)
+  discountTotal    Decimal          @default(0) @db.Decimal(18, 4)
+  grandTotal       Decimal          @default(0) @db.Decimal(18, 4)
+  billingAddress   Json?
+  shippingAddress  Json?
+  notes            String?
+  customFields     Json?            @default("{}")
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @db.Timestamptz
+  createdBy        String?
+  updatedBy        String?
+  deletedAt        DateTime?        @db.Timestamptz
+  version          Int              @default(1)
+
+  party            Party            @relation(fields: [partyId], references: [id])
+  quotation        Quotation?       @relation(fields: [quotationId], references: [id])
+  items            SalesOrderItem[]
+  invoices         SalesInvoice[]
+  deliveryNotes    DeliveryNote[]
+
+  @@unique([companyId, orderNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("sales_orders")
+}
+
+model SalesOrderItem {
+  id          String     @id @default(uuid())
+  companyId   String
+  orderId     String
+  productId   String
+  description String?
+  quantity    Decimal    @db.Decimal(18, 4)
+  unitPrice   Decimal    @db.Decimal(18, 4)
+  discount    Decimal    @default(0) @db.Decimal(18, 4)
+  taxRate     Decimal    @default(0) @db.Decimal(6, 4)
+  taxAmount   Decimal    @default(0) @db.Decimal(18, 4)
+  lineTotal   Decimal    @db.Decimal(18, 4)
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+
+  order       SalesOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product    @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("sales_order_items")
+}
+
+model SalesInvoice {
+  id              String             @id @default(uuid())
+  companyId       String
+  invoiceNumber   String
+  orderId         String?
+  partyId         String
+  invoiceDate     DateTime           @db.Timestamptz
+  dueDate         DateTime           @db.Timestamptz
+  status          String             @default("DRAFT") // DRAFT, ISSUED, PARTIALLY_PAID, PAID, OVERDUE, VOID
+  currency        String             @default("INR")
+  subtotal        Decimal            @default(0) @db.Decimal(18, 4)
+  taxTotal        Decimal            @default(0) @db.Decimal(18, 4)
+  discountTotal   Decimal            @default(0) @db.Decimal(18, 4)
+  grandTotal      Decimal            @default(0) @db.Decimal(18, 4)
+  paidAmount      Decimal            @default(0) @db.Decimal(18, 4)
+  balanceAmount   Decimal            @default(0) @db.Decimal(18, 4)
+  irn             String?            // Indian E-Invoice IRN (Invoice Reference Number)
+  ackNo           String?            // E-Invoice Acknowledgement Number
+  ackDate         DateTime?          @db.Timestamptz
+  billingAddress  Json?
+  shippingAddress Json?
+  notes           String?
+  customFields    Json?              @default("{}")
+  createdAt       DateTime           @default(now()) @db.Timestamptz
+  updatedAt       DateTime           @updatedAt @db.Timestamptz
+  createdBy       String?
+  updatedBy       String?
+  deletedAt       DateTime?          @db.Timestamptz
+  version         Int                @default(1)
+
+  party           Party              @relation(fields: [partyId], references: [id])
+  order           SalesOrder?        @relation(fields: [orderId], references: [id])
+  items           SalesInvoiceItem[]
+  payments        PaymentReceipt[]
+  creditNotes     CreditNote[]
+
+  @@unique([companyId, invoiceNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("sales_invoices")
+}
+
+model SalesInvoiceItem {
+  id          String       @id @default(uuid())
+  companyId   String
+  invoiceId   String
+  productId   String
+  description String?
+  quantity    Decimal      @db.Decimal(18, 4)
+  unitPrice   Decimal      @db.Decimal(18, 4)
+  discount    Decimal      @default(0) @db.Decimal(18, 4)
+  taxRate     Decimal      @default(0) @db.Decimal(6, 4)
+  taxAmount   Decimal      @default(0) @db.Decimal(18, 4)
+  lineTotal   Decimal      @db.Decimal(18, 4)
+  createdAt   DateTime     @default(now()) @db.Timestamptz
+
+  invoice     SalesInvoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  product     Product      @relation(fields: [productId], references: [id])
+
+  @@index([invoiceId])
+  @@index([productId])
+  @@map("sales_invoice_items")
+}
+
+model PaymentReceipt {
+  id              String        @id @default(uuid())
+  companyId       String
+  receiptNumber   String
+  partyId         String
+  invoiceId       String?
+  paymentMethod   String        @default("BANK_TRANSFER") // UPI, BANK_TRANSFER, CHEQUE, CASH, CARD
+  amount          Decimal       @db.Decimal(18, 4)
+  referenceNumber String?       // UPI UTR, Cheque number, Bank transaction ref
+  receivedDate    DateTime      @db.Timestamptz
+  notes           String?
+  createdAt       DateTime      @default(now()) @db.Timestamptz
+  updatedAt       DateTime      @updatedAt @db.Timestamptz
+  createdBy       String?
+  updatedBy       String?
+  deletedAt       DateTime?     @db.Timestamptz
+
+  party           Party         @relation(fields: [partyId], references: [id])
+  invoice         SalesInvoice? @relation(fields: [invoiceId], references: [id])
+
+  @@unique([companyId, receiptNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([invoiceId])
+  @@map("payment_receipts")
+}
+
+model Quotation {
+  id            String          @id @default(uuid())
+  companyId     String
+  quoteNumber   String
+  partyId       String
+  dealId        String?
+  quoteDate     DateTime        @db.Date
+  validUntil    DateTime        @db.Date
+  status        String          @default("DRAFT") // DRAFT, SENT, ACCEPTED, REJECTED, EXPIRED
+  currency      String          @default("INR")
+  subtotal      Decimal         @default(0) @db.Decimal(18, 4)
+  taxTotal      Decimal         @default(0) @db.Decimal(18, 4)
+  discountTotal Decimal         @default(0) @db.Decimal(18, 4)
+  grandTotal    Decimal         @default(0) @db.Decimal(18, 4)
+  terms         String?
+  notes         String?
+  customFields  Json?           @default("{}")
+  createdAt     DateTime        @default(now()) @db.Timestamptz
+  updatedAt     DateTime        @updatedAt @db.Timestamptz
+  createdBy     String?
+  deletedAt     DateTime?       @db.Timestamptz
+
+  party         Party           @relation(fields: [partyId], references: [id])
+  deal          Deal?           @relation(fields: [dealId], references: [id])
+  items         QuotationItem[]
+  salesOrders   SalesOrder[]
+
+  @@unique([companyId, quoteNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("quotations")
+}
+
+model QuotationItem {
+  id          String    @id @default(uuid())
+  companyId   String
+  quotationId String
+  productId   String
+  description String?
+  quantity    Decimal   @db.Decimal(18, 4)
+  unitPrice   Decimal   @db.Decimal(18, 4)
+  discount    Decimal   @default(0) @db.Decimal(18, 4)
+  taxRate     Decimal   @default(0) @db.Decimal(6, 4)
+  taxAmount   Decimal   @default(0) @db.Decimal(18, 4)
+  lineTotal   Decimal   @db.Decimal(18, 4)
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+
+  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  product     Product   @relation(fields: [productId], references: [id])
+
+  @@index([quotationId])
+  @@index([productId])
+  @@map("quotation_items")
+}
+
+model DeliveryNote {
+  id             String             @id @default(uuid())
+  companyId      String
+  deliveryNumber String
+  salesOrderId   String?
+  partyId        String
+  warehouseId    String
+  deliveryDate   DateTime           @db.Date
+  status         String             @default("DRAFT") // DRAFT, DISPATCHED, DELIVERED, CANCELLED
+  trackingNumber String?
+  transporter    String?
+  notes          String?
+  createdAt      DateTime           @default(now()) @db.Timestamptz
+  updatedAt      DateTime           @updatedAt @db.Timestamptz
+  createdBy      String?
+
+  salesOrder     SalesOrder?        @relation(fields: [salesOrderId], references: [id])
+  party          Party              @relation(fields: [partyId], references: [id])
+  warehouse      Warehouse          @relation(fields: [warehouseId], references: [id])
+  items          DeliveryNoteItem[]
+  shipments      Shipment[]
+
+  @@unique([companyId, deliveryNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([warehouseId])
+  @@map("delivery_notes")
+}
+
+model DeliveryNoteItem {
+  id             String       @id @default(uuid())
+  companyId      String
+  deliveryNoteId String
+  productId      String
+  quantity       Decimal      @db.Decimal(18, 4)
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+
+  deliveryNote   DeliveryNote @relation(fields: [deliveryNoteId], references: [id], onDelete: Cascade)
+  product        Product      @relation(fields: [productId], references: [id])
+
+  @@index([deliveryNoteId])
+  @@index([productId])
+  @@map("delivery_note_items")
+}
+
+model CreditNote {
+  id             String       @id @default(uuid())
+  companyId      String
+  noteNumber     String
+  invoiceId      String
+  partyId        String
+  date           DateTime     @db.Date
+  amount         Decimal      @db.Decimal(18, 4)
+  reason         String
+  status         String       @default("ISSUED") // ISSUED, APPLIED, VOID
+  notes          String?
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+  updatedAt      DateTime     @updatedAt @db.Timestamptz
+  createdBy      String?
+
+  invoice        SalesInvoice @relation(fields: [invoiceId], references: [id])
+  party          Party        @relation(fields: [partyId], references: [id])
+
+  @@unique([companyId, noteNumber])
+  @@index([companyId])
+  @@index([invoiceId])
+  @@map("credit_notes")
+}

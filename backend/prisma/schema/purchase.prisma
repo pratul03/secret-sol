@@ -1,0 +1,191 @@
+// Purchase & Procurement Models
+
+model PurchaseOrder {
+  id              String              @id @default(uuid())
+  companyId       String
+  poNumber        String
+  partyId         String              // Vendor
+  orderDate       DateTime            @db.Timestamptz
+  expectedDelivery DateTime?          @db.Timestamptz
+  status          String              @default("DRAFT") // DRAFT, PENDING_APPROVAL, APPROVED, ORDERED, RECEIVED, CANCELLED
+  currency        String              @default("INR")
+  subtotal        Decimal             @default(0) @db.Decimal(18, 4)
+  taxTotal        Decimal             @default(0) @db.Decimal(18, 4)
+  discountTotal   Decimal             @default(0) @db.Decimal(18, 4)
+  grandTotal      Decimal             @default(0) @db.Decimal(18, 4)
+  billingAddress  Json?
+  shippingAddress Json?
+  notes           String?
+  customFields    Json?               @default("{}")
+  createdAt       DateTime            @default(now()) @db.Timestamptz
+  updatedAt       DateTime            @updatedAt @db.Timestamptz
+  createdBy       String?
+  updatedBy       String?
+  deletedAt       DateTime?           @db.Timestamptz
+  version         Int                 @default(1)
+
+  party           Party               @relation(fields: [partyId], references: [id])
+  items           PurchaseOrderItem[]
+  grns            GoodsReceiptNote[]
+  bills           VendorBill[]
+
+  @@unique([companyId, poNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("purchase_orders")
+}
+
+model PurchaseOrderItem {
+  id          String        @id @default(uuid())
+  companyId   String
+  orderId     String
+  productId   String
+  description String?
+  quantity    Decimal       @db.Decimal(18, 4)
+  unitPrice   Decimal       @db.Decimal(18, 4)
+  discount    Decimal       @default(0) @db.Decimal(18, 4)
+  taxRate     Decimal       @default(0) @db.Decimal(6, 4)
+  taxAmount   Decimal       @default(0) @db.Decimal(18, 4)
+  lineTotal   Decimal       @db.Decimal(18, 4)
+  createdAt   DateTime      @default(now()) @db.Timestamptz
+
+  order       PurchaseOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product     Product       @relation(fields: [productId], references: [id])
+
+  @@index([orderId])
+  @@index([productId])
+  @@map("purchase_order_items")
+}
+
+model GoodsReceiptNote {
+  id               String             @id @default(uuid())
+  companyId        String
+  grnNumber        String
+  purchaseOrderId  String?
+  warehouseId      String
+  receivedDate     DateTime           @db.Timestamptz
+  vendorChallanNo  String?
+  vendorInvoiceNo  String?
+  status           String             @default("COMPLETED") // DRAFT, COMPLETED, CANCELLED
+  notes            String?
+  createdAt        DateTime           @default(now()) @db.Timestamptz
+  updatedAt        DateTime           @updatedAt @db.Timestamptz
+  createdBy        String?
+  updatedBy        String?
+  deletedAt        DateTime?          @db.Timestamptz
+
+  purchaseOrder    PurchaseOrder?     @relation(fields: [purchaseOrderId], references: [id])
+  warehouse        Warehouse          @relation(fields: [warehouseId], references: [id])
+  items            GoodsReceiptItem[]
+
+  @@unique([companyId, grnNumber])
+  @@index([companyId])
+  @@index([purchaseOrderId])
+  @@index([warehouseId])
+  @@map("goods_receipt_notes")
+}
+
+model GoodsReceiptItem {
+  id               String           @id @default(uuid())
+  companyId        String
+  grnId            String
+  productId        String
+  orderedQuantity  Decimal          @default(0) @db.Decimal(18, 4)
+  receivedQuantity Decimal          @db.Decimal(18, 4)
+  acceptedQuantity Decimal          @db.Decimal(18, 4)
+  rejectedQuantity Decimal          @default(0) @db.Decimal(18, 4)
+  unitCost         Decimal          @default(0) @db.Decimal(18, 4)
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+
+  grn              GoodsReceiptNote @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  product          Product          @relation(fields: [productId], references: [id])
+
+  @@index([grnId])
+  @@index([productId])
+  @@map("goods_receipt_items")
+}
+
+model VendorBill {
+  id                  String           @id @default(uuid())
+  companyId           String
+  billNumber          String
+  purchaseOrderId     String?
+  partyId             String           // Vendor
+  billDate            DateTime         @db.Timestamptz
+  dueDate             DateTime         @db.Timestamptz
+  vendorInvoiceNumber String?
+  status              String           @default("DRAFT") // DRAFT, APPROVED, PAID, PARTIALLY_PAID, OVERDUE, VOID
+  currency            String           @default("INR")
+  subtotal            Decimal          @default(0) @db.Decimal(18, 4)
+  taxTotal            Decimal          @default(0) @db.Decimal(18, 4)
+  discountTotal       Decimal          @default(0) @db.Decimal(18, 4)
+  grandTotal          Decimal          @default(0) @db.Decimal(18, 4)
+  paidAmount          Decimal          @default(0) @db.Decimal(18, 4)
+  balanceAmount       Decimal          @default(0) @db.Decimal(18, 4)
+  notes               String?
+  customFields        Json?            @default("{}")
+  createdAt           DateTime         @default(now()) @db.Timestamptz
+  updatedAt           DateTime         @updatedAt @db.Timestamptz
+  createdBy           String?
+  updatedBy           String?
+  deletedAt           DateTime?        @db.Timestamptz
+  version             Int              @default(1)
+
+  party               Party            @relation(fields: [partyId], references: [id])
+  purchaseOrder       PurchaseOrder?   @relation(fields: [purchaseOrderId], references: [id])
+  items               VendorBillItem[]
+  debitNotes          DebitNote[]
+
+  @@unique([companyId, billNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("vendor_bills")
+}
+
+model VendorBillItem {
+  id          String     @id @default(uuid())
+  companyId   String
+  billId      String
+  productId   String
+  description String?
+  quantity    Decimal    @db.Decimal(18, 4)
+  unitPrice   Decimal    @db.Decimal(18, 4)
+  discount    Decimal    @default(0) @db.Decimal(18, 4)
+  taxRate     Decimal    @default(0) @db.Decimal(6, 4)
+  taxAmount   Decimal    @default(0) @db.Decimal(18, 4)
+  lineTotal   Decimal    @db.Decimal(18, 4)
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+
+  bill        VendorBill @relation(fields: [billId], references: [id], onDelete: Cascade)
+  product     Product    @relation(fields: [productId], references: [id])
+
+  @@index([billId])
+  @@index([productId])
+  @@map("vendor_bill_items")
+}
+
+model DebitNote {
+  id         String     @id @default(uuid())
+  companyId  String
+  noteNumber String
+  billId     String
+  partyId    String
+  date       DateTime   @db.Date
+  amount     Decimal    @db.Decimal(18, 4)
+  reason     String
+  status     String     @default("ISSUED") // ISSUED, APPLIED, VOID
+  notes      String?
+  createdAt  DateTime   @default(now()) @db.Timestamptz
+  updatedAt  DateTime   @updatedAt @db.Timestamptz
+  createdBy  String?
+
+  bill       VendorBill @relation(fields: [billId], references: [id])
+  party      Party      @relation(fields: [partyId], references: [id])
+
+  @@unique([companyId, noteNumber])
+  @@index([companyId])
+  @@index([billId])
+  @@map("debit_notes")
+}

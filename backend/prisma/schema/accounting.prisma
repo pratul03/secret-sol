@@ -1,0 +1,86 @@
+// Accounting & General Ledger Models
+
+model Account {
+  id           String        @id @default(uuid())
+  companyId    String
+  code         String        // e.g. "1010", "2010", "4010", "5010"
+  name         String        // e.g. "Cash on Hand", "Accounts Receivable", "Sales Revenue", "Salary Expense"
+  type         String        // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
+  parentId     String?
+  currency     String        @default("INR")
+  description  String?
+  balance      Decimal       @default(0) @db.Decimal(18, 4)
+  isActive     Boolean       @default(true)
+  isSystem     Boolean       @default(false)
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
+  deletedAt    DateTime?     @db.Timestamptz
+
+  parent       Account?      @relation("AccountHierarchy", fields: [parentId], references: [id])
+  children     Account[]     @relation("AccountHierarchy")
+  journalLines JournalLine[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([companyId, type])
+  @@map("accounts")
+}
+
+model JournalEntry {
+  id            String        @id @default(uuid())
+  companyId     String
+  entryNumber   String        // e.g. "JV-2026-0001"
+  date          DateTime      @db.Date
+  referenceType String        @default("MANUAL") // MANUAL, SALES_INVOICE, VENDOR_BILL, PAYMENT_RECEIPT, PAYROLL, STOCK_MOVEMENT
+  referenceId   String?
+  description   String
+  status        String        @default("DRAFT") // DRAFT, POSTED, VOID
+  totalDebit    Decimal       @default(0) @db.Decimal(18, 4)
+  totalCredit   Decimal       @default(0) @db.Decimal(18, 4)
+  postedAt      DateTime?     @db.Timestamptz
+  postedBy      String?
+  createdAt     DateTime      @default(now()) @db.Timestamptz
+  updatedAt     DateTime      @updatedAt @db.Timestamptz
+  createdBy     String?
+
+  lines         JournalLine[]
+
+  @@unique([companyId, entryNumber])
+  @@index([companyId])
+  @@index([companyId, status])
+  @@index([referenceType, referenceId])
+  @@map("journal_entries")
+}
+
+model JournalLine {
+  id             String       @id @default(uuid())
+  companyId      String
+  journalEntryId String
+  accountId      String
+  description    String?
+  debit          Decimal      @default(0) @db.Decimal(18, 4)
+  credit         Decimal      @default(0) @db.Decimal(18, 4)
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+
+  journalEntry   JournalEntry @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account        Account      @relation(fields: [accountId], references: [id])
+
+  @@index([journalEntryId])
+  @@index([accountId])
+  @@map("journal_lines")
+}
+
+model FiscalYear {
+  id        String    @id @default(uuid())
+  companyId String
+  name      String    // e.g. "FY 2026-27"
+  startDate DateTime  @db.Date
+  endDate   DateTime  @db.Date
+  isClosed  Boolean   @default(false)
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  updatedAt DateTime  @updatedAt @db.Timestamptz
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("fiscal_years")
+}

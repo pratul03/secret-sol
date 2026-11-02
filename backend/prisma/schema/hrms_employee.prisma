@@ -1,0 +1,56 @@
+// HRMS Employee Master Data
+
+model Employee {
+  id                 String                     @id @default(uuid())
+  companyId          String
+  userId             String?                    // Optional link to User login account
+  employeeCode       String                     // e.g. EMP-001
+  firstName          String
+  lastName           String
+  email              String
+  phone              String?
+  dateOfBirth        DateTime?                  @db.Date
+  gender             String?                    // MALE, FEMALE, OTHER
+  joiningDate        DateTime                   @db.Date
+  confirmationDate   DateTime?                  @db.Date
+  relievingDate      DateTime?                  @db.Date
+  status             String                     @default("ACTIVE") // ACTIVE, PROBATION, NOTICE_PERIOD, TERMINATED, RESIGNED
+  departmentId       String?
+  designationId      String?
+  managerId          String?
+  pan                String?
+  aadhaar            String?
+  uan                String?                    // EPFO Universal Account Number
+  pfNumber           String?
+  esiNumber          String?
+  bankAccountNumber  String?
+  bankIfsc           String?
+  bankName           String?
+  customFields       Json?                      @default("{}")
+  createdAt          DateTime                   @default(now()) @db.Timestamptz
+  updatedAt          DateTime                   @updatedAt @db.Timestamptz
+  createdBy          String?
+  updatedBy          String?
+  deletedAt          DateTime?                  @db.Timestamptz
+  version            Int                        @default(1)
+
+  department         Department?                @relation(fields: [departmentId], references: [id])
+  designation        Designation?               @relation(fields: [designationId], references: [id])
+  manager            Employee?                  @relation("EmployeeManager", fields: [managerId], references: [id])
+  directReports      Employee[]                 @relation("EmployeeManager")
+  attendance         AttendanceRecord[]
+  regularizations    AttendanceRegularization[]
+  leaveBalances      LeaveBalance[]
+  leaveRequests      LeaveRequest[]
+  salaryAssignments  EmployeeSalaryAssignment[]
+  payslips           Payslip[]
+  expenseClaims      ExpenseClaim[]
+
+  @@unique([companyId, employeeCode])
+  @@index([companyId])
+  @@index([companyId, email])
+  @@index([companyId, status])
+  @@index([departmentId])
+  @@index([managerId])
+  @@map("employees")
+}

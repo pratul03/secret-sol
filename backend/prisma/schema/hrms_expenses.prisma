@@ -1,0 +1,47 @@
+// HRMS Expense Claims & Reimbursements
+
+model ExpenseCategory {
+  id          String         @id @default(uuid())
+  companyId   String
+  name        String         // Travel, Meals, Client Entertainment, Supplies
+  code        String
+  description String?
+  maxLimit    Decimal?       @db.Decimal(18, 4)
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now()) @db.Timestamptz
+  updatedAt   DateTime       @updatedAt @db.Timestamptz
+
+  claims      ExpenseClaim[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("expense_categories")
+}
+
+model ExpenseClaim {
+  id              String          @id @default(uuid())
+  companyId       String
+  claimNumber     String
+  employeeId      String
+  categoryId      String
+  amount          Decimal         @db.Decimal(18, 4)
+  claimDate       DateTime        @db.Date
+  receiptUrl      String?
+  notes           String?
+  status          String          @default("SUBMITTED") // DRAFT, SUBMITTED, APPROVED, REJECTED, PAID
+  approvedBy      String?
+  approvedAt      DateTime?       @db.Timestamptz
+  rejectionReason String?
+  paidAt          DateTime?       @db.Timestamptz
+  createdAt       DateTime        @default(now()) @db.Timestamptz
+  updatedAt       DateTime        @updatedAt @db.Timestamptz
+
+  employee        Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  category        ExpenseCategory @relation(fields: [categoryId], references: [id])
+
+  @@unique([companyId, claimNumber])
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([companyId, status])
+  @@map("expense_claims")
+}

@@ -1,0 +1,34 @@
+// HRMS Shifts & Holidays
+
+model Holiday {
+  id         String   @id @default(uuid())
+  companyId  String
+  name       String   // e.g. Republic Day, Diwali, Independence Day
+  date       DateTime @db.Date
+  year       Int      // 2026
+  isOptional Boolean  @default(false)
+  createdAt  DateTime @default(now()) @db.Timestamptz
+  updatedAt  DateTime @updatedAt @db.Timestamptz
+
+  @@unique([companyId, date])
+  @@index([companyId, year])
+  @@map("holidays")
+}
+
+model WorkShift {
+  id             String   @id @default(uuid())
+  companyId      String
+  name           String   // Regular General Shift, Night Shift
+  startTime      String   // "09:00"
+  endTime        String   // "18:00"
+  graceMinutes   Int      @default(15) // late mark grace
+  halfDayMinutes Int      @default(240) // 4 hours
+  isDefault      Boolean  @default(false)
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now()) @db.Timestamptz
+  updatedAt      DateTime @updatedAt @db.Timestamptz
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("work_shifts")
+}

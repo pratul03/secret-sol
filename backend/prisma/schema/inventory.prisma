@@ -1,0 +1,179 @@
+// Inventory & Warehouse Models
+
+model UnitOfMeasurement {
+  id          String    @id @default(uuid())
+  companyId   String
+  name        String    // Pieces, Kilograms, Litres, Meters, Box
+  symbol      String    // PCS, KG, LTR, MTR, BOX
+  isDefault   Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @db.Timestamptz
+  deletedAt   DateTime? @db.Timestamptz
+
+  products    Product[]
+
+  @@unique([companyId, symbol])
+  @@index([companyId])
+  @@map("units_of_measurement")
+}
+
+model ProductCategory {
+  id          String            @id @default(uuid())
+  companyId   String
+  parentId    String?
+  name        String
+  code        String
+  description String?
+  isActive    Boolean           @default(true)
+  createdAt   DateTime          @default(now()) @db.Timestamptz
+  updatedAt   DateTime          @updatedAt @db.Timestamptz
+  deletedAt   DateTime?         @db.Timestamptz
+
+  parent      ProductCategory?  @relation("CategoryHierarchy", fields: [parentId], references: [id])
+  children    ProductCategory[] @relation("CategoryHierarchy")
+  products    Product[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("product_categories")
+}
+
+model Product {
+  id              String            @id @default(uuid())
+  companyId       String
+  name            String
+  sku             String
+  barcode         String?
+  description     String?
+  categoryId      String?
+  uomId           String
+  taxRateId       String?
+  hsnCode         String?           // HSN or SAC code for GST in India
+  costPrice       Decimal           @default(0) @db.Decimal(18, 4)
+  sellingPrice    Decimal           @default(0) @db.Decimal(18, 4)
+  isStocked       Boolean           @default(true)
+  reorderLevel    Decimal           @default(0) @db.Decimal(18, 4)
+  reorderQuantity Decimal           @default(0) @db.Decimal(18, 4)
+  isActive        Boolean           @default(true)
+  customFields    Json?             @default("{}")
+  createdAt       DateTime          @default(now()) @db.Timestamptz
+  updatedAt       DateTime          @updatedAt @db.Timestamptz
+  createdBy       String?
+  updatedBy       String?
+  deletedAt       DateTime?         @db.Timestamptz
+  version         Int               @default(1)
+
+  category        ProductCategory?  @relation(fields: [categoryId], references: [id])
+  uom             UnitOfMeasurement @relation(fields: [uomId], references: [id])
+  taxRate         TaxRate?          @relation(fields: [taxRateId], references: [id])
+  stockItems      StockItem[]
+  stockMovements  StockMovement[]
+  quotationItems  QuotationItem[]
+  deliveryItems   DeliveryNoteItem[]
+  orderItems      SalesOrderItem[]
+  invoiceItems    SalesInvoiceItem[]
+  purchaseItems   PurchaseOrderItem[]
+  grnItems        GoodsReceiptItem[]
+  billItems       VendorBillItem[]
+  bomsAsFinishedGood BillOfMaterial[] @relation("ProductBomFinishedGood")
+  bomItemsAsRawMaterial BomItem[] @relation("ProductBomRawMaterial")
+  productionOrders ProductionOrder[]
+
+  @@unique([companyId, sku])
+  @@index([companyId])
+  @@index([companyId, barcode])
+  @@index([companyId, isStocked])
+  @@map("products")
+}
+
+model Warehouse {
+  id          String              @id @default(uuid())
+  companyId   String
+  name        String
+  code        String
+  address     String?
+  city        String?
+  state       String?
+  pincode     String?
+  isDefault   Boolean             @default(false)
+  isActive    Boolean             @default(true)
+  customFields Json?              @default("{}")
+  createdAt   DateTime            @default(now()) @db.Timestamptz
+  updatedAt   DateTime            @updatedAt @db.Timestamptz
+  createdBy   String?
+  updatedBy   String?
+  deletedAt   DateTime?           @db.Timestamptz
+
+  locations   WarehouseLocation[]
+  stockItems  StockItem[]
+  movements   StockMovement[]
+  receipts    GoodsReceiptNote[]
+  deliveryNotes DeliveryNote[]
+  productionOrders ProductionOrder[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("warehouses")
+}
+
+model WarehouseLocation {
+  id          String     @id @default(uuid())
+  companyId   String
+  warehouseId String
+  name        String     // e.g. "Rack A, Shelf 2, Bin 4"
+  code        String     // e.g. "A-02-04"
+  createdAt   DateTime   @default(now()) @db.Timestamptz
+  updatedAt   DateTime   @updatedAt @db.Timestamptz
+  deletedAt   DateTime?  @db.Timestamptz
+
+  warehouse   Warehouse  @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, code])
+  @@index([companyId])
+  @@map("warehouse_locations")
+}
+
+model StockItem {
+  id                String    @id @default(uuid())
+  companyId         String
+  warehouseId       String
+  productId         String
+  quantity          Decimal   @default(0) @db.Decimal(18, 4)
+  reservedQuantity  Decimal   @default(0) @db.Decimal(18, 4)
+  availableQuantity Decimal   @default(0) @db.Decimal(18, 4)
+  lastCountAt       DateTime? @db.Timestamptz
+  createdAt         DateTime  @default(now()) @db.Timestamptz
+  updatedAt         DateTime  @updatedAt @db.Timestamptz
+
+  warehouse         Warehouse @relation(fields: [warehouseId], references: [id], onDelete: Cascade)
+  product           Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([warehouseId, productId])
+  @@index([companyId])
+  @@index([productId])
+  @@map("stock_items")
+}
+
+model StockMovement {
+  id            String    @id @default(uuid())
+  companyId     String
+  warehouseId   String
+  productId     String
+  movementType  String    // RECEIPT, ISSUE, TRANSFER_IN, TRANSFER_OUT, ADJUSTMENT
+  quantity      Decimal   @db.Decimal(18, 4)
+  balanceAfter  Decimal   @db.Decimal(18, 4)
+  unitCost      Decimal   @default(0) @db.Decimal(18, 4)
+  referenceType String    // PURCHASE_GRN, SALES_DELIVERY, STOCK_TRANSFER, ADJUSTMENT
+  referenceId   String?
+  notes         String?
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  createdBy     String?
+
+  warehouse     Warehouse @relation(fields: [warehouseId], references: [id])
+  product       Product   @relation(fields: [productId], references: [id])
+
+  @@index([companyId])
+  @@index([warehouseId, productId])
+  @@index([referenceType, referenceId])
+  @@map("stock_movements")
+}

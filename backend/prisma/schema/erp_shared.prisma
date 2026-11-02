@@ -1,0 +1,124 @@
+// ERP Shared Master Data: Parties (Customers, Vendors), Addresses, Bank Accounts, Taxes
+
+model Party {
+  id               String    @id @default(uuid())
+  companyId        String
+  name             String
+  code             String
+  partyType        String    @default("COMPANY") // COMPANY, INDIVIDUAL
+  isCustomer       Boolean   @default(false)
+  isVendor         Boolean   @default(false)
+  email            String?
+  phone            String?
+  mobile           String?
+  website          String?
+  gstin            String?
+  pan              String?
+  currency         String    @default("INR")
+  creditLimit      Decimal?  @db.Decimal(18, 4)
+  creditPeriodDays Int       @default(0)
+  isActive         Boolean   @default(true)
+  customFields     Json?     @default("{}")
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+  createdBy        String?
+  updatedBy        String?
+  deletedAt        DateTime? @db.Timestamptz
+  version          Int       @default(1)
+
+  addresses        PartyAddress[]
+  bankAccounts     PartyBankAccount[]
+  salesOrders      SalesOrder[]
+  salesInvoices    SalesInvoice[]
+  paymentReceipts  PaymentReceipt[]
+  quotations       Quotation[]
+  deliveryNotes    DeliveryNote[]
+  creditNotes      CreditNote[]
+  purchaseOrders   PurchaseOrder[]
+  vendorBills      VendorBill[]
+  debitNotes       DebitNote[]
+  crmContacts      CrmContact[]
+  deals            Deal[]
+  contracts        Contract[]
+  shipments        Shipment[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([companyId, isCustomer])
+  @@index([companyId, isVendor])
+  @@map("parties")
+}
+
+model PartyAddress {
+  id           String    @id @default(uuid())
+  companyId    String
+  partyId      String
+  addressType  String    @default("BILLING") // BILLING, SHIPPING, REGISTERED
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  state        String
+  stateCode    String?   // 2-digit GST state code e.g. "27" for Maharashtra, "07" for Delhi
+  pincode      String
+  country      String    @default("IN")
+  isDefault    Boolean   @default(false)
+  createdAt    DateTime  @default(now()) @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @db.Timestamptz
+  createdBy    String?
+  updatedBy    String?
+  deletedAt    DateTime? @db.Timestamptz
+
+  party        Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([partyId])
+  @@map("party_addresses")
+}
+
+model PartyBankAccount {
+  id            String    @id @default(uuid())
+  companyId     String
+  partyId       String
+  accountHolder String
+  bankName      String
+  accountNumber String
+  ifscCode      String
+  branchName    String?
+  accountType   String    @default("CURRENT") // CURRENT, SAVINGS
+  isDefault     Boolean   @default(false)
+  createdAt     DateTime  @default(now()) @db.Timestamptz
+  updatedAt     DateTime  @updatedAt @db.Timestamptz
+  createdBy     String?
+  updatedBy     String?
+  deletedAt     DateTime? @db.Timestamptz
+
+  party         Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([partyId])
+  @@map("party_bank_accounts")
+}
+
+model TaxRate {
+  id           String    @id @default(uuid())
+  companyId    String
+  name         String    // e.g. "GST 18%", "GST 5%"
+  code         String    // e.g. "GST_18"
+  cgstRate     Decimal   @default(0) @db.Decimal(6, 4) // e.g. 0.0900 (9%)
+  sgstRate     Decimal   @default(0) @db.Decimal(6, 4) // e.g. 0.0900 (9%)
+  igstRate     Decimal   @default(0) @db.Decimal(6, 4) // e.g. 0.1800 (18%)
+  cessRate     Decimal   @default(0) @db.Decimal(6, 4)
+  isDefault    Boolean   @default(false)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now()) @db.Timestamptz
+  updatedAt    DateTime  @updatedAt @db.Timestamptz
+  createdBy    String?
+  updatedBy    String?
+  deletedAt    DateTime? @db.Timestamptz
+
+  products     Product[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@map("tax_rates")
+}

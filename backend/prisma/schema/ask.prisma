@@ -1,0 +1,70 @@
+// Ask AI Smart Questions Engine (Feature 900)
+
+model AskConversation {
+  id           String        @id @default(uuid())
+  companyId    String
+  userId       String
+  title        String        @default("New Conversation")
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
+
+  messages     AskMessage[]
+  queryLogs    AskQueryLog[]
+
+  @@index([companyId])
+  @@index([userId])
+  @@map("ask_conversations")
+}
+
+model AskMessage {
+  id              String           @id @default(uuid())
+  conversationId  String
+  sender          String           // "USER" | "ASSISTANT" | "SYSTEM"
+  content         String           @db.Text
+  intentId        String?
+  data            Json?
+  actions         Json?
+  suggestions     Json?
+  createdAt       DateTime         @default(now()) @db.Timestamptz
+
+  conversation    AskConversation  @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  feedbacks       AskFeedback[]
+
+  @@index([conversationId])
+  @@map("ask_messages")
+}
+
+model AskQueryLog {
+  id              String           @id @default(uuid())
+  conversationId  String?
+  companyId       String
+  userId          String
+  queryText       String           @db.Text
+  intentMatched   String?
+  slots           Json?
+  durationMs      Int
+  status          String           // "SUCCESS" | "NO_INTENT" | "PERMISSION_DENIED" | "ERROR"
+  errorMessage    String?          @db.Text
+  createdAt       DateTime         @default(now()) @db.Timestamptz
+
+  conversation    AskConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([userId])
+  @@map("ask_query_logs")
+}
+
+model AskFeedback {
+  id          String      @id @default(uuid())
+  messageId   String
+  userId      String
+  rating      String      // "THUMBS_UP" | "THUMBS_DOWN"
+  comment     String?     @db.Text
+  createdAt   DateTime    @default(now()) @db.Timestamptz
+
+  message     AskMessage  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([messageId])
+  @@index([userId])
+  @@map("ask_feedback")
+}

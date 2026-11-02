@@ -1,0 +1,49 @@
+// HRMS Attendance & Regularization
+
+model AttendanceRecord {
+  id               String    @id @default(uuid())
+  companyId        String
+  employeeId       String
+  date             DateTime  @db.Date
+  checkIn          DateTime? @db.Timestamptz
+  checkOut         DateTime? @db.Timestamptz
+  totalHours       Decimal?  @default(0) @db.Decimal(5, 2)
+  status           String    @default("PRESENT") // PRESENT, ABSENT, HALF_DAY, ON_LEAVE, HOLIDAY, WEEK_OFF
+  source           String    @default("WEB") // WEB, MOBILE, BIOMETRIC
+  checkInLatitude  Decimal?  @db.Decimal(10, 7)
+  checkInLongitude Decimal?  @db.Decimal(10, 7)
+  notes            String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  employee         Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([companyId, employeeId, date])
+  @@index([companyId])
+  @@index([companyId, date])
+  @@index([employeeId, date])
+  @@map("attendance_records")
+}
+
+model AttendanceRegularization {
+  id               String    @id @default(uuid())
+  companyId        String
+  employeeId       String
+  attendanceDate   DateTime  @db.Date
+  requestedCheckIn DateTime? @db.Timestamptz
+  requestedCheckOut DateTime? @db.Timestamptz
+  reason           String
+  status           String    @default("PENDING") // PENDING, APPROVED, REJECTED
+  approvedBy       String?
+  approvedAt       DateTime? @db.Timestamptz
+  rejectionReason  String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  employee         Employee  @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([companyId, status])
+  @@map("attendance_regularizations")
+}

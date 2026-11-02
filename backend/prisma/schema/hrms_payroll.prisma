@@ -1,0 +1,102 @@
+// HRMS Payroll, Salary Structures & Payslips
+
+model SalaryStructure {
+  id               String                     @id @default(uuid())
+  companyId        String
+  name             String                     // Standard Engineering Salary, Sales Executive Structure
+  description      String?
+  ctc              Decimal                    @db.Decimal(18, 4)
+  basic            Decimal                    @db.Decimal(18, 4)
+  hra              Decimal                    @db.Decimal(18, 4)
+  specialAllowance Decimal                    @default(0) @db.Decimal(18, 4)
+  employerPf       Decimal                    @default(0) @db.Decimal(18, 4)
+  employerEsi      Decimal                    @default(0) @db.Decimal(18, 4)
+  isActive         Boolean                    @default(true)
+  createdAt        DateTime                   @default(now()) @db.Timestamptz
+  updatedAt        DateTime                   @updatedAt @db.Timestamptz
+  deletedAt        DateTime?                  @db.Timestamptz
+
+  assignments      EmployeeSalaryAssignment[]
+
+  @@unique([companyId, name])
+  @@index([companyId])
+  @@map("salary_structures")
+}
+
+model EmployeeSalaryAssignment {
+  id                String          @id @default(uuid())
+  companyId         String
+  employeeId        String
+  salaryStructureId String
+  effectiveFrom     DateTime        @db.Date
+  effectiveTo       DateTime?       @db.Date
+  ctc               Decimal         @db.Decimal(18, 4)
+  basic             Decimal         @db.Decimal(18, 4)
+  hra               Decimal         @db.Decimal(18, 4)
+  specialAllowance  Decimal         @default(0) @db.Decimal(18, 4)
+  createdAt         DateTime        @default(now()) @db.Timestamptz
+  updatedAt         DateTime        @updatedAt @db.Timestamptz
+
+  employee          Employee        @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  salaryStructure   SalaryStructure @relation(fields: [salaryStructureId], references: [id])
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("employee_salary_assignments")
+}
+
+model PayrollRun {
+  id              String    @id @default(uuid())
+  companyId       String
+  month           Int       // 1 - 12
+  year            Int       // 2026
+  status          String    @default("DRAFT") // DRAFT, PROCESSING, APPROVED, PAID
+  totalGross      Decimal   @default(0) @db.Decimal(18, 4)
+  totalDeductions Decimal   @default(0) @db.Decimal(18, 4)
+  totalNet        Decimal   @default(0) @db.Decimal(18, 4)
+  paymentDate     DateTime? @db.Date
+  notes           String?
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+  updatedAt       DateTime  @updatedAt @db.Timestamptz
+  createdBy       String?
+
+  payslips        Payslip[]
+
+  @@unique([companyId, month, year])
+  @@index([companyId])
+  @@map("payroll_runs")
+}
+
+model Payslip {
+  id               String      @id @default(uuid())
+  companyId        String
+  payrollRunId     String
+  employeeId       String
+  month            Int
+  year             Int
+  workingDays      Decimal     @db.Decimal(5, 2)
+  presentDays      Decimal     @db.Decimal(5, 2)
+  paidLeaveDays    Decimal     @default(0) @db.Decimal(5, 2)
+  unpaidLeaveDays  Decimal     @default(0) @db.Decimal(5, 2)
+  basic            Decimal     @db.Decimal(18, 4)
+  hra              Decimal     @db.Decimal(18, 4)
+  specialAllowance Decimal     @default(0) @db.Decimal(18, 4)
+  grossEarnings    Decimal     @db.Decimal(18, 4)
+  employeePf       Decimal     @default(0) @db.Decimal(18, 4)
+  employeeEsi      Decimal     @default(0) @db.Decimal(18, 4)
+  professionalTax  Decimal     @default(0) @db.Decimal(18, 4)
+  tds              Decimal     @default(0) @db.Decimal(18, 4)
+  totalDeductions  Decimal     @default(0) @db.Decimal(18, 4)
+  netPay           Decimal     @db.Decimal(18, 4)
+  status           String      @default("GENERATED") // GENERATED, PAID
+  createdAt        DateTime    @default(now()) @db.Timestamptz
+  updatedAt        DateTime    @updatedAt @db.Timestamptz
+
+  payrollRun       PayrollRun  @relation(fields: [payrollRunId], references: [id], onDelete: Cascade)
+  employee         Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([payrollRunId, employeeId])
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("payslips")
+}

@@ -1,0 +1,150 @@
+// CRM: Leads, Contacts, Deals/Opportunities, Activities, Contracts
+
+model Lead {
+  id           String        @id @default(uuid())
+  companyId    String
+  leadNumber   String
+  firstName    String
+  lastName     String?
+  email        String?
+  phone        String?
+  companyName  String?
+  source       String        @default("WEBSITE") // WEBSITE, REFERRAL, COLD_OUTREACH, CAMPAIGN, WHATSAPP, OTHER
+  status       String        @default("NEW") // NEW, CONTACTED, QUALIFIED, UNQUALIFIED, CONVERTED
+  score        Int           @default(0)
+  assignedToId String?
+  notes        String?
+  customFields Json?         @default("{}")
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
+  deletedAt    DateTime?     @db.Timestamptz
+  version      Int           @default(1)
+
+  activities   CrmActivity[]
+
+  @@unique([companyId, leadNumber])
+  @@index([companyId])
+  @@index([companyId, status])
+  @@index([companyId, email])
+  @@index([assignedToId])
+  @@map("crm_leads")
+}
+
+model CrmContact {
+  id           String        @id @default(uuid())
+  companyId    String
+  partyId      String?
+  firstName    String
+  lastName     String?
+  email        String?
+  phone        String?
+  mobile       String?
+  jobTitle     String?
+  department   String?
+  isPrimary    Boolean       @default(false)
+  notes        String?
+  customFields Json?         @default("{}")
+  createdAt    DateTime      @default(now()) @db.Timestamptz
+  updatedAt    DateTime      @updatedAt @db.Timestamptz
+  deletedAt    DateTime?     @db.Timestamptz
+
+  party        Party?        @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  deals        Deal[]
+  activities   CrmActivity[]
+
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, email])
+  @@map("crm_contacts")
+}
+
+model Deal {
+  id                String        @id @default(uuid())
+  companyId         String
+  dealNumber        String
+  title             String
+  partyId           String?
+  contactId         String?
+  stage             String        @default("PROSPECTING") // PROSPECTING, QUALIFICATION, PROPOSAL, NEGOTIATION, CLOSED_WON, CLOSED_LOST
+  amount            Decimal       @default(0) @db.Decimal(18, 4)
+  currency          String        @default("INR")
+  probability       Int           @default(10) // Percentage 0 - 100
+  expectedCloseDate DateTime?     @db.Date
+  closedAt          DateTime?     @db.Timestamptz
+  lostReason        String?
+  assignedToId      String?
+  notes             String?
+  customFields      Json?         @default("{}")
+  createdAt         DateTime      @default(now()) @db.Timestamptz
+  updatedAt         DateTime      @updatedAt @db.Timestamptz
+  deletedAt         DateTime?     @db.Timestamptz
+  version           Int           @default(1)
+
+  party             Party?        @relation(fields: [partyId], references: [id])
+  contact           CrmContact?   @relation(fields: [contactId], references: [id])
+  activities        CrmActivity[]
+  contracts         Contract[]
+  quotations        Quotation[]
+
+  @@unique([companyId, dealNumber])
+  @@index([companyId])
+  @@index([companyId, stage])
+  @@index([partyId])
+  @@index([assignedToId])
+  @@map("crm_deals")
+}
+
+model CrmActivity {
+  id            String      @id @default(uuid())
+  companyId     String
+  activityType  String      // CALL, EMAIL, MEETING, NOTE, TASK
+  subject       String
+  description   String?
+  leadId        String?
+  dealId        String?
+  contactId     String?
+  dueAt         DateTime?   @db.Timestamptz
+  completedAt   DateTime?   @db.Timestamptz
+  performedById String?
+  createdAt     DateTime    @default(now()) @db.Timestamptz
+  updatedAt     DateTime    @updatedAt @db.Timestamptz
+
+  lead          Lead?       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  deal          Deal?       @relation(fields: [dealId], references: [id], onDelete: Cascade)
+  contact       CrmContact? @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([leadId])
+  @@index([dealId])
+  @@index([contactId])
+  @@map("crm_activities")
+}
+
+model Contract {
+  id             String    @id @default(uuid())
+  companyId      String
+  contractNumber String
+  title          String
+  partyId        String
+  dealId         String?
+  startDate      DateTime  @db.Date
+  endDate        DateTime  @db.Date
+  value          Decimal   @default(0) @db.Decimal(18, 4)
+  currency       String    @default("INR")
+  status         String    @default("DRAFT") // DRAFT, ACTIVE, EXPIRED, TERMINATED
+  terms          String?
+  customFields   Json?     @default("{}")
+  createdAt      DateTime  @default(now()) @db.Timestamptz
+  updatedAt      DateTime  @updatedAt @db.Timestamptz
+  deletedAt      DateTime? @db.Timestamptz
+  version        Int       @default(1)
+
+  party          Party     @relation(fields: [partyId], references: [id])
+  deal           Deal?     @relation(fields: [dealId], references: [id])
+
+  @@unique([companyId, contractNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("crm_contracts")
+}

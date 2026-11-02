@@ -1,0 +1,117 @@
+// Projects and Services (Feature 851)
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  CANCELLED
+}
+
+enum TaskStatus {
+  TODO
+  IN_PROGRESS
+  REVIEW
+  DONE
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum TimesheetStatus {
+  DRAFT
+  SUBMITTED
+  APPROVED
+  BILLED
+}
+
+model Project {
+  id          String            @id @default(uuid())
+  companyId   String
+  name        String
+  code        String
+  description String?           @db.Text
+  partyId     String?           // Client party
+  status      ProjectStatus     @default(PLANNING)
+  startDate   DateTime?         @db.Timestamptz
+  endDate     DateTime?         @db.Timestamptz
+  budget      Decimal?          @db.Decimal(15, 2)
+  currency    String            @default("INR")
+  managerId   String?           // Project manager employee/user ID
+  createdAt   DateTime          @default(now()) @db.Timestamptz
+  updatedAt   DateTime          @updatedAt @db.Timestamptz
+  deletedAt   DateTime?         @db.Timestamptz
+  version     Int               @default(1)
+
+  tasks       ProjectTask[]
+  milestones  ProjectMilestone[]
+  timesheets  ProjectTimesheet[]
+
+  @@unique([companyId, code])
+  @@index([companyId])
+  @@index([partyId])
+  @@map("projects")
+}
+
+model ProjectMilestone {
+  id          String    @id @default(uuid())
+  projectId   String
+  title       String
+  dueDate     DateTime? @db.Timestamptz
+  isReached   Boolean   @default(false)
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @db.Timestamptz
+
+  project     Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+  @@map("project_milestones")
+}
+
+model ProjectTask {
+  id             String             @id @default(uuid())
+  projectId      String
+  title          String
+  description    String?            @db.Text
+  assignedToId   String?            // Employee ID
+  status         TaskStatus         @default(TODO)
+  priority       TaskPriority       @default(MEDIUM)
+  estimatedHours Decimal?           @db.Decimal(8, 2)
+  dueDate        DateTime?          @db.Timestamptz
+  createdAt      DateTime           @default(now()) @db.Timestamptz
+  updatedAt      DateTime           @updatedAt @db.Timestamptz
+
+  project        Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  timesheets     ProjectTimesheet[]
+
+  @@index([projectId])
+  @@index([assignedToId])
+  @@map("project_tasks")
+}
+
+model ProjectTimesheet {
+  id          String          @id @default(uuid())
+  companyId   String
+  projectId   String
+  taskId      String?
+  employeeId  String
+  date        DateTime        @db.Date
+  hours       Decimal         @db.Decimal(5, 2)
+  description String?         @db.Text
+  isBillable  Boolean         @default(true)
+  status      TimesheetStatus @default(DRAFT)
+  createdAt   DateTime        @default(now()) @db.Timestamptz
+  updatedAt   DateTime        @updatedAt @db.Timestamptz
+
+  project     Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  task        ProjectTask?    @relation(fields: [taskId], references: [id], onDelete: SetNull)
+
+  @@index([companyId])
+  @@index([projectId])
+  @@index([employeeId])
+  @@map("project_timesheets")
+}

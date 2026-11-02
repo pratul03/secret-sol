@@ -1,0 +1,31 @@
+// Logistics & Shipments Models (Feature 701)
+
+model Shipment {
+  id             String        @id @default(uuid())
+  companyId      String
+  shipmentNumber String        // e.g. "SHP-2026-0001"
+  deliveryNoteId String?
+  partyId        String        // Customer or recipient
+  carrier        String?       // Bluedart, Delhivery, VRL, DTDC, In-house
+  trackingNumber String?
+  vehicleNumber  String?
+  driverName     String?
+  driverPhone    String?
+  status         String        @default("PENDING") // PENDING, DISPATCHED, IN_TRANSIT, DELIVERED, CANCELLED
+  dispatchDate   DateTime?     @db.Date
+  deliveredDate  DateTime?     @db.Date
+  podUrl         String?       // Proof of Delivery image/PDF URL stored on S3
+  notes          String?
+  createdAt      DateTime      @default(now()) @db.Timestamptz
+  updatedAt      DateTime      @updatedAt @db.Timestamptz
+  createdBy      String?
+
+  deliveryNote   DeliveryNote? @relation(fields: [deliveryNoteId], references: [id])
+  party          Party         @relation(fields: [partyId], references: [id])
+
+  @@unique([companyId, shipmentNumber])
+  @@index([companyId])
+  @@index([partyId])
+  @@index([companyId, status])
+  @@map("shipments")
+}
