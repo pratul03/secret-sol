@@ -257,14 +257,29 @@ export function DynamicModularTable<TData>({
                       onRowClick && 'cursor-pointer'
                     )}
                   >
-                    {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="py-3 px-4 text-xs">
-                        {flexRender(
-                          cell.column.columnDef.cell,
-                          cell.getContext()
-                        )}
-                      </TableCell>
-                    ))}
+                    {row.getVisibleCells().map((cell) => {
+                      const rendered = flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext()
+                      );
+                      // Safety fallback: if cell rendered a raw non-element object, extract string safely
+                      const safeContent =
+                        typeof rendered === 'object' &&
+                        rendered !== null &&
+                        !React.isValidElement(rendered)
+                          ? (rendered as any).name ||
+                            (rendered as any).title ||
+                            (rendered as any).label ||
+                            (rendered as any).code ||
+                            ''
+                          : rendered;
+
+                      return (
+                        <TableCell key={cell.id} className="py-3 px-4 text-xs">
+                          {safeContent}
+                        </TableCell>
+                      );
+                    })}
                   </TableRow>
                 ))
               ) : (
