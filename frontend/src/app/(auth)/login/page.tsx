@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, Lock, Mail, Building, Loader2, ArrowRight } from 'lucide-react';
+import { Building2, Lock, Mail, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,24 +12,24 @@ import { toast } from 'sonner';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = React.useState('admin@bizcore.io');
-  const [password, setPassword] = React.useState('Password@123');
-  const [companySlug, setCompanySlug] = React.useState('acme-corp');
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
 
   const loginMutation = useLogin();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email || !password) {
-      toast.error('Please enter email and password');
+    const cleanEmail = email.trim();
+    if (!cleanEmail || !password) {
+      toast.error('Please enter both email and password');
       return;
     }
 
     try {
       await loginMutation.mutateAsync({
-        email,
+        email: cleanEmail,
         password,
-        companySlug: companySlug || undefined,
       });
       toast.success('Signed in successfully');
       router.push('/dashboard');
@@ -62,45 +62,28 @@ export default function LoginPage() {
           <CardHeader className="space-y-1">
             <CardTitle className="text-lg">Sign In</CardTitle>
             <CardDescription className="text-xs">
-              Enter your credentials to access your organization workspace
+              Enter your account credentials to access your enterprise workspace
             </CardDescription>
           </CardHeader>
 
           <form onSubmit={handleSubmit}>
             <CardContent className="space-y-4">
-              {/* Company Slug */}
-              <div className="space-y-1.5">
-                <Label htmlFor="companySlug" className="text-xs font-semibold">
-                  Company Workspace Slug
-                </Label>
-                <div className="relative">
-                  <Building className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="companySlug"
-                    type="text"
-                    value={companySlug}
-                    onChange={(e) => setCompanySlug(e.target.value)}
-                    placeholder="e.g. acme-corp"
-                    className="pl-9 h-9 text-sm"
-                  />
-                </div>
-              </div>
-
               {/* Email Address */}
               <div className="space-y-1.5">
                 <Label htmlFor="email" className="text-xs font-semibold">
                   Email Address
                 </Label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   <Input
                     id="email"
                     type="email"
+                    autoComplete="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     placeholder="name@company.com"
                     required
-                    className="pl-9 h-9 text-sm"
+                    className="pl-9 h-10 text-sm"
                   />
                 </div>
               </div>
@@ -115,7 +98,7 @@ export default function LoginPage() {
                     href="#"
                     onClick={(e) => {
                       e.preventDefault();
-                      toast.info('Password reset is managed by company administrator.');
+                      toast.info('Password reset is managed by your system administrator.');
                     }}
                     className="text-[11px] text-primary hover:underline"
                   >
@@ -123,32 +106,30 @@ export default function LoginPage() {
                   </a>
                 </div>
                 <div className="relative">
-                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
                   <Input
                     id="password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Enter your password"
                     required
-                    className="pl-9 h-9 text-sm"
+                    className="pl-9 pr-10 h-10 text-sm font-mono"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
-              </div>
-
-              {/* Quick fill demo button */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail('admin@bizcore.io');
-                    setPassword('Password@123');
-                    setCompanySlug('acme-corp');
-                    toast.success('Loaded seeded admin credentials');
-                  }}
-                  className="text-[11px] text-muted-foreground hover:text-foreground underline"
-                >
-                  Fill Seeded Demo Admin Credentials
-                </button>
               </div>
             </CardContent>
 
@@ -173,7 +154,7 @@ export default function LoginPage() {
 
         {/* Security Notice */}
         <p className="text-center text-[11px] text-muted-foreground">
-          Protected by enterprise-grade TLS encryption and multi-tenant domain isolation.
+          Protected by enterprise-grade TLS encryption and strict access governance.
         </p>
       </div>
     </div>
