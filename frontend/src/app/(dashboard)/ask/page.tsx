@@ -69,7 +69,7 @@ export default function AskAiPage() {
         { label: 'Chat' },
       ]}
     >
-      <div className="flex flex-col h-[650px] max-w-4xl mx-auto w-full border rounded-xl overflow-hidden bg-background shadow-xs">
+      <div className="flex flex-col h-[calc(100vh-140px)] w-full border rounded-lg overflow-hidden bg-background shadow-xs">
         {/* Messages Scroll Area */}
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {messages.map((m, i) => (

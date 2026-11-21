@@ -26,17 +26,17 @@ export function PageShell({
   className,
 }: PageShellProps) {
   return (
-    <div className={cn('flex flex-col gap-6 p-4 md:p-6 max-w-7xl mx-auto w-full', className)}>
+    <div className={cn('flex flex-col gap-2 p-2 w-full min-w-0', className)}>
       {/* Top Header Section */}
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-1.5 bg-card/60 rounded-lg p-2.5 border border-border/60 shadow-2xs">
         {/* Breadcrumb Trail */}
         {breadcrumbs && breadcrumbs.length > 0 && (
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[11px] text-muted-foreground">
             {breadcrumbs.map((crumb, idx) => {
               const isLast = idx === breadcrumbs.length - 1;
               return (
                 <React.Fragment key={crumb.label}>
-                  {idx > 0 && <ChevronRight className="h-3 w-3 opacity-50 shrink-0" />}
+                  {idx > 0 && <ChevronRight className="h-2.5 w-2.5 opacity-40 shrink-0" />}
                   {crumb.href && !isLast ? (
                     <Link
                       href={crumb.href}
@@ -56,18 +56,18 @@ export function PageShell({
         )}
 
         {/* Title & Action Buttons Bar */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex flex-col gap-0.5 min-w-0">
+            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
               {title}
             </h1>
             {description && (
-              <p className="text-sm text-muted-foreground">{description}</p>
+              <p className="text-xs text-muted-foreground truncate">{description}</p>
             )}
           </div>
 
           {actions && (
-            <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+            <div className="flex items-center gap-2 flex-wrap shrink-0">
               {actions}
             </div>
           )}
@@ -75,12 +75,12 @@ export function PageShell({
 
         {/* Secondary Filter Bar Slot */}
         {filters && (
-          <div className="pt-1 border-t border-border mt-1">{filters}</div>
+          <div className="pt-1.5 border-t border-border/50 mt-1">{filters}</div>
         )}
       </div>
 
       {/* Main Page Content Body */}
-      <main className="flex-1">{children}</main>
+      <main className="flex-1 w-full min-w-0">{children}</main>
     </div>
   );
 }

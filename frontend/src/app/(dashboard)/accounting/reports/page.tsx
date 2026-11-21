@@ -21,7 +21,7 @@ export default function AccountingReportsPage() {
         { label: 'Reports' },
       ]}
     >
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
         {/* P&L Statement Card */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">

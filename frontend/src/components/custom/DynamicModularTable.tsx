@@ -117,19 +117,19 @@ export function DynamicModularTable<TData>({
   const endRecord = Math.min(page * pageSize, totalCount);
 
   return (
-    <div className={cn('space-y-4', className)}>
+    <div className={cn('space-y-2 w-full min-w-0', className)}>
       {/* Table Toolbar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
         {/* Left: Search & Filters */}
-        <div className="flex flex-1 items-center gap-2 flex-wrap">
+        <div className="flex flex-1 items-center gap-2 flex-wrap min-w-0">
           {onSearchChange && (
-            <div className="relative flex-1 min-w-[200px] max-w-sm">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground pointer-events-none" />
+            <div className="relative flex-1 min-w-[180px] sm:max-w-xs">
+              <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
               <Input
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder={searchPlaceholder}
-                className="pl-9 pr-8 h-9 text-sm"
+                className="pl-8 pr-7 h-8 text-xs rounded-md"
               />
               {searchInput && (
                 <button
@@ -138,9 +138,9 @@ export function DynamicModularTable<TData>({
                     setSearchInput('');
                     onSearchChange('');
                   }}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-3 w-3" />
                 </button>
               )}
             </div>
@@ -155,13 +155,13 @@ export function DynamicModularTable<TData>({
             <Button
               variant="outline"
               size="icon"
-              className="h-9 w-9"
+              className="h-8 w-8 rounded-md"
               onClick={onRefresh}
               disabled={isLoading}
               title="Refresh"
             >
               <RefreshCw
-                className={cn('h-4 w-4', isLoading && 'animate-spin text-primary')}
+                className={cn('h-3.5 w-3.5', isLoading && 'animate-spin text-primary')}
               />
             </Button>
           )}
@@ -171,11 +171,11 @@ export function DynamicModularTable<TData>({
       </div>
 
       {/* Table Content */}
-      <div className="rounded-lg border border-border bg-card overflow-hidden">
-        <Table>
-          <TableHeader className="bg-muted/50">
+      <div className="rounded-lg border border-border bg-card overflow-x-auto w-full shadow-2xs">
+        <Table className="w-full text-xs">
+          <TableHeader className="bg-muted/40">
             {table.getHeaderGroups().map((headerGroup) => (
-              <TableRow key={headerGroup.id}>
+              <TableRow key={headerGroup.id} className="hover:bg-transparent">
                 {headerGroup.headers.map((header) => {
                   const isSortable = header.column.getCanSort();
                   const sortDirection = header.column.getIsSorted();
@@ -183,12 +183,12 @@ export function DynamicModularTable<TData>({
                   return (
                     <TableHead
                       key={header.id}
-                      className="font-semibold text-xs tracking-wider uppercase text-muted-foreground"
+                      className="h-8 py-1.5 px-3 font-semibold text-[11px] tracking-wider uppercase text-muted-foreground whitespace-nowrap"
                     >
                       {header.isPlaceholder ? null : (
                         <div
                           className={cn(
-                            'flex items-center gap-1.5',
+                            'flex items-center gap-1',
                             isSortable && 'cursor-pointer select-none hover:text-foreground'
                           )}
                           onClick={header.column.getToggleSortingHandler()}
@@ -204,7 +204,7 @@ export function DynamicModularTable<TData>({
                               ) : sortDirection === 'desc' ? (
                                 <ArrowDown className="h-3 w-3 text-primary" />
                               ) : (
-                                <ArrowUpDown className="h-3 w-3 opacity-30" />
+                                <ArrowUpDown className="h-2.5 w-2.5 opacity-30" />
                               )}
                             </span>
                           )}
@@ -222,8 +222,8 @@ export function DynamicModularTable<TData>({
               Array.from({ length: pageSize > 5 ? 5 : pageSize }).map((_, i) => (
                 <TableRow key={`skeleton-${i}`}>
                   {columns.map((_, colIdx) => (
-                    <TableCell key={`skeleton-cell-${colIdx}`} className="py-3">
-                      <Skeleton className="h-5 w-full max-w-[140px]" />
+                    <TableCell key={`skeleton-cell-${colIdx}`} className="py-2 px-3">
+                      <Skeleton className="h-4 w-full max-w-[140px]" />
                     </TableCell>
                   ))}
                 </TableRow>
@@ -235,12 +235,12 @@ export function DynamicModularTable<TData>({
                   data-state={row.getIsSelected() && 'selected'}
                   onClick={() => onRowClick?.(row.original)}
                   className={cn(
-                    'transition-colors',
-                    onRowClick && 'cursor-pointer hover:bg-muted/40'
+                    'transition-colors hover:bg-muted/30 border-b border-border/50',
+                    onRowClick && 'cursor-pointer'
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="py-3 text-sm">
+                    <TableCell key={cell.id} className="py-2 px-3 text-xs">
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()
@@ -254,11 +254,11 @@ export function DynamicModularTable<TData>({
               <TableRow>
                 <TableCell
                   colSpan={columns.length}
-                  className="h-44 text-center"
+                  className="h-32 text-center"
                 >
-                  <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground">
+                  <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground py-6">
                     <Inbox className="h-8 w-8 stroke-[1.5] opacity-50" />
-                    <p className="text-sm font-medium">{emptyMessage}</p>
+                    <p className="text-xs font-medium">{emptyMessage}</p>
                   </div>
                 </TableCell>
               </TableRow>
@@ -268,9 +268,9 @@ export function DynamicModularTable<TData>({
       </div>
 
       {/* Table Pagination Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground pt-1">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground px-1 py-0.5">
         {/* Record Summary */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <span>
             Showing <strong className="text-foreground">{startRecord}</strong> to{' '}
             <strong className="text-foreground">{endRecord}</strong> of{' '}
@@ -278,13 +278,13 @@ export function DynamicModularTable<TData>({
           </span>
 
           {onPageSizeChange && (
-            <div className="flex items-center gap-1.5 ml-4">
-              <span>Rows per page:</span>
+            <div className="flex items-center gap-1.5 ml-2">
+              <span>Rows:</span>
               <Select
                 value={pageSize.toString()}
                 onValueChange={(val) => onPageSizeChange(parseInt(val, 10))}
               >
-                <SelectTrigger className="h-7 w-16 text-xs">
+                <SelectTrigger className="h-6 w-14 text-xs px-1.5 py-0">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent side="top">
@@ -305,47 +305,47 @@ export function DynamicModularTable<TData>({
             <Button
               variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="h-6 w-6"
               onClick={() => onPageChange(1)}
               disabled={page <= 1 || isLoading}
               title="First Page"
             >
-              <ChevronsLeft className="h-3.5 w-3.5" />
+              <ChevronsLeft className="h-3 w-3" />
             </Button>
             <Button
               variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="h-6 w-6"
               onClick={() => onPageChange(page - 1)}
               disabled={page <= 1 || isLoading}
               title="Previous Page"
             >
-              <ChevronLeft className="h-3.5 w-3.5" />
+              <ChevronLeft className="h-3 w-3" />
             </Button>
 
-            <span className="px-3 py-1 font-medium text-foreground">
+            <span className="px-2 py-0.5 font-medium text-foreground text-xs">
               Page {page} of {totalPages}
             </span>
 
             <Button
               variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="h-6 w-6"
               onClick={() => onPageChange(page + 1)}
               disabled={page >= totalPages || isLoading}
               title="Next Page"
             >
-              <ChevronRight className="h-3.5 w-3.5" />
+              <ChevronRight className="h-3 w-3" />
             </Button>
             <Button
               variant="outline"
               size="icon"
-              className="h-7 w-7"
+              className="h-6 w-6"
               onClick={() => onPageChange(totalPages)}
               disabled={page >= totalPages || isLoading}
               title="Last Page"
             >
-              <ChevronsRight className="h-3.5 w-3.5" />
+              <ChevronsRight className="h-3 w-3" />
             </Button>
           </div>
         )}

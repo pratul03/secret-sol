@@ -50,7 +50,7 @@ export default function AnalyticsOverviewPage() {
         { label: 'Overview' },
       ]}
     >
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
         {metrics.map((m) => {
           const Icon = m.icon;
           return (
@@ -70,7 +70,7 @@ export default function AnalyticsOverviewPage() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2">
         <Card>
           <CardHeader>
             <CardTitle className="text-base font-semibold">Monthly Revenue Trend</CardTitle>
