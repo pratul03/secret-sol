@@ -58,7 +58,7 @@ export function PageShell({
         {/* Title & Action Buttons Bar */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex flex-col gap-0.5 min-w-0">
-            <h1 className="text-lg sm:text-xl font-bold tracking-tight text-foreground truncate">
+            <h1 className="text-base sm:text-lg font-bold tracking-tight text-foreground truncate">
               {title}
             </h1>
             {description && (
@@ -67,7 +67,7 @@ export function PageShell({
           </div>
 
           {actions && (
-            <div className="flex items-center gap-2 flex-wrap shrink-0">
+            <div className="flex items-center gap-1.5 flex-wrap shrink-0">
               {actions}
             </div>
           )}

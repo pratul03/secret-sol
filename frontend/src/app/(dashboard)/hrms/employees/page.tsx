@@ -156,8 +156,8 @@ export default function EmployeesPage() {
         { label: 'Employees' },
       ]}
       actions={
-        <Button onClick={() => setIsAddOpen(true)} className="gap-2">
-          <Plus className="h-4 w-4" />
+        <Button onClick={() => setIsAddOpen(true)} className="gap-1.5">
+          <Plus className="h-3.5 w-3.5" />
           Add Employee
         </Button>
       }
