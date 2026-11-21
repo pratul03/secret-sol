@@ -296,3 +296,7 @@
 .dark .status-badge-slate .status-badge-dot {
   background-color: #64748b !important;
 }
+  ::view-transition-old(root), ::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}

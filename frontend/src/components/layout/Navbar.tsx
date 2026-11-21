@@ -4,8 +4,6 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Search,
-  Moon,
-  Sun,
   Menu,
   LogOut,
   User as UserIcon,
@@ -24,6 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { AnimatedThemeToggler } from '@/components/ui/animated-theme-toggler';
 import { useUiStore } from '@/stores/ui.store';
 import { useAuthStore } from '@/stores/auth.store';
 import { useLogout } from '@/queries/auth.queries';
@@ -33,6 +32,7 @@ export function Navbar() {
   const router = useRouter();
   const {
     theme,
+    setTheme,
     toggleTheme,
     setCommandPaletteOpen,
     setMobileSidebarOpen,
@@ -41,6 +41,18 @@ export function Navbar() {
   } = useUiStore();
   const { user, company } = useAuthStore();
   const logoutMutation = useLogout();
+
+  // Sync initial theme from localStorage or document class
+  React.useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isDark =
+        document.documentElement.classList.contains('dark') ||
+        localStorage.getItem('theme') === 'dark';
+      if (isDark && theme !== 'dark') {
+        setTheme('dark');
+      }
+    }
+  }, [setTheme, theme]);
 
   // Keyboard shortcut: Cmd+B / Ctrl+B to toggle sidebar
   React.useEffect(() => {
@@ -116,20 +128,15 @@ export function Navbar() {
           </div>
         )}
 
-        {/* Theme Toggle */}
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-9 w-9 text-muted-foreground hover:text-foreground"
-          onClick={toggleTheme}
+        {/* Animated Theme Toggler */}
+        <AnimatedThemeToggler
+          theme={theme}
+          onThemeChange={setTheme}
+          variant="circle"
+          duration={500}
+          className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-colors [&_svg]:h-4 [&_svg]:w-4 shrink-0"
           title="Toggle Theme"
-        >
-          {theme === 'dark' ? (
-            <Sun className="h-4 w-4" />
-          ) : (
-            <Moon className="h-4 w-4" />
-          )}
-        </Button>
+        />
 
         {/* Live Notification Bell */}
         <NotificationBell />
