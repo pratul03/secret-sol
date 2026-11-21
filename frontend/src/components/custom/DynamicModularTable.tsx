@@ -136,17 +136,17 @@ export function DynamicModularTable<TData>({
       <div className="rounded-xl border border-border bg-card overflow-hidden w-full shadow-2xs">
         {/* Table Top Header: Search & Actions */}
         {(onSearchChange || filters || onRefresh || actions) && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 px-3 py-2 border-b border-border bg-card">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 px-4 py-3 border-b border-border bg-card">
             {/* Left: Search Input & Filters */}
-            <div className="flex flex-1 items-center gap-2 flex-wrap min-w-0">
+            <div className="flex flex-1 items-center gap-2.5 flex-wrap min-w-0">
               {onSearchChange && (
-                <div className="relative flex-1 min-w-[200px] sm:max-w-xs">
-                  <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
+                <div className="relative flex-1 min-w-[220px] sm:max-w-xs">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground pointer-events-none" />
                   <Input
                     value={searchInput}
                     onChange={(e) => setSearchInput(e.target.value)}
                     placeholder={searchPlaceholder}
-                    className="pl-8 pr-7 h-7.5 text-xs rounded-lg bg-background/50 border-input hover:bg-background focus:bg-background transition-colors"
+                    className="pl-9 pr-7 h-8.5 text-xs rounded-lg bg-background/50 border-input hover:bg-background focus:bg-background transition-colors"
                   />
                   {searchInput && (
                     <button
@@ -155,7 +155,7 @@ export function DynamicModularTable<TData>({
                         setSearchInput('');
                         onSearchChange('');
                       }}
-                      className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -167,12 +167,12 @@ export function DynamicModularTable<TData>({
             </div>
 
             {/* Right: Refresh & Action Buttons */}
-            <div className="flex items-center gap-1.5 shrink-0">
+            <div className="flex items-center gap-2 shrink-0">
               {onRefresh && (
                 <Button
-                  variant="ghost"
+                  variant="outline"
                   size="icon"
-                  className="h-7.5 w-7.5 rounded-lg text-muted-foreground hover:text-foreground"
+                  className="h-8.5 w-8.5 rounded-lg text-muted-foreground hover:text-foreground border-input bg-background/50 shadow-2xs"
                   onClick={handleRefreshClick}
                   disabled={isSpinning}
                   title="Refresh Table Data"
@@ -193,7 +193,7 @@ export function DynamicModularTable<TData>({
           <Table className="w-full text-xs">
             <TableHeader className="bg-muted/40 border-b border-border">
               {table.getHeaderGroups().map((headerGroup) => (
-                <TableRow key={headerGroup.id} className="hover:bg-transparent">
+                <TableRow key={headerGroup.id} className="hover:bg-transparent border-b border-border">
                   {headerGroup.headers.map((header) => {
                     const isSortable = header.column.getCanSort();
                     const sortDirection = header.column.getIsSorted();
@@ -201,7 +201,7 @@ export function DynamicModularTable<TData>({
                     return (
                       <TableHead
                         key={header.id}
-                        className="h-8 py-1.5 px-3 font-semibold text-[11px] tracking-wider uppercase text-muted-foreground whitespace-nowrap"
+                        className="h-10 py-2.5 px-4 font-semibold text-[11px] tracking-wider uppercase text-muted-foreground whitespace-nowrap"
                       >
                         {header.isPlaceholder ? null : (
                           <div
@@ -240,7 +240,7 @@ export function DynamicModularTable<TData>({
                 Array.from({ length: pageSize > 5 ? 5 : pageSize }).map((_, i) => (
                   <TableRow key={`skeleton-${i}`}>
                     {columns.map((_, colIdx) => (
-                      <TableCell key={`skeleton-cell-${colIdx}`} className="py-2 px-3">
+                      <TableCell key={`skeleton-cell-${colIdx}`} className="py-3 px-4">
                         <Skeleton className="h-4 w-full max-w-[140px]" />
                       </TableCell>
                     ))}
@@ -253,12 +253,12 @@ export function DynamicModularTable<TData>({
                     data-state={row.getIsSelected() && 'selected'}
                     onClick={() => onRowClick?.(row.original)}
                     className={cn(
-                      'transition-colors hover:bg-muted/30 border-b border-border/50',
+                      'transition-colors hover:bg-muted/40 border-b border-border/60',
                       onRowClick && 'cursor-pointer'
                     )}
                   >
                     {row.getVisibleCells().map((cell) => (
-                      <TableCell key={cell.id} className="py-2 px-3 text-xs">
+                      <TableCell key={cell.id} className="py-3 px-4 text-xs">
                         {flexRender(
                           cell.column.columnDef.cell,
                           cell.getContext()
@@ -272,10 +272,10 @@ export function DynamicModularTable<TData>({
                 <TableRow>
                   <TableCell
                     colSpan={columns.length}
-                    className="h-32 text-center"
+                    className="h-36 text-center"
                   >
-                    <div className="flex flex-col items-center justify-center gap-1.5 text-muted-foreground py-6">
-                      <Inbox className="h-8 w-8 stroke-[1.5] opacity-50" />
+                    <div className="flex flex-col items-center justify-center gap-2 text-muted-foreground py-8">
+                      <Inbox className="h-9 w-9 stroke-[1.5] opacity-40" />
                       <p className="text-xs font-medium">{emptyMessage}</p>
                     </div>
                   </TableCell>
@@ -286,7 +286,7 @@ export function DynamicModularTable<TData>({
         </div>
 
         {/* Table Footer: Unified Pagination */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted-foreground px-3 py-2 border-t border-border bg-card/40">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted-foreground px-4 py-2.5 border-t border-border bg-card">
           {/* Record Summary */}
           <div className="flex items-center gap-2 flex-wrap">
             <span>
@@ -296,13 +296,13 @@ export function DynamicModularTable<TData>({
             </span>
 
             {onPageSizeChange && (
-              <div className="flex items-center gap-1.5 ml-2">
+              <div className="flex items-center gap-1.5 ml-3">
                 <span>Rows:</span>
                 <Select
                   value={pageSize.toString()}
                   onValueChange={(val) => onPageSizeChange(parseInt(val, 10))}
                 >
-                  <SelectTrigger className="h-6.5 w-14 text-xs px-1.5 py-0 rounded-md">
+                  <SelectTrigger className="h-7 w-16 text-xs px-2 py-0 rounded-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent side="top">
@@ -323,47 +323,47 @@ export function DynamicModularTable<TData>({
               <Button
                 variant="outline"
                 size="icon"
-                className="h-6.5 w-6.5 rounded-md"
+                className="h-7 w-7 rounded-lg"
                 onClick={() => onPageChange(1)}
                 disabled={page <= 1 || isLoading}
                 title="First Page"
               >
-                <ChevronsLeft className="h-3 w-3" />
+                <ChevronsLeft className="h-3.5 w-3.5" />
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                className="h-6.5 w-6.5 rounded-md"
+                className="h-7 w-7 rounded-lg"
                 onClick={() => onPageChange(page - 1)}
                 disabled={page <= 1 || isLoading}
                 title="Previous Page"
               >
-                <ChevronLeft className="h-3 w-3" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </Button>
 
-              <span className="px-2 py-0.5 font-medium text-foreground text-xs">
+              <span className="px-2.5 py-0.5 font-medium text-foreground text-xs">
                 Page {page} of {totalPages}
               </span>
 
               <Button
                 variant="outline"
                 size="icon"
-                className="h-6.5 w-6.5 rounded-md"
+                className="h-7 w-7 rounded-lg"
                 onClick={() => onPageChange(page + 1)}
                 disabled={page >= totalPages || isLoading}
                 title="Next Page"
               >
-                <ChevronRight className="h-3 w-3" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </Button>
               <Button
                 variant="outline"
                 size="icon"
-                className="h-6.5 w-6.5 rounded-md"
+                className="h-7 w-7 rounded-lg"
                 onClick={() => onPageChange(totalPages)}
                 disabled={page >= totalPages || isLoading}
                 title="Last Page"
               >
-                <ChevronsRight className="h-3 w-3" />
+                <ChevronsRight className="h-3.5 w-3.5" />
               </Button>
             </div>
           )}
