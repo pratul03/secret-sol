@@ -36,7 +36,7 @@ export default function DashboardLayoutClient({
         )}
       >
         <Navbar />
-        <div className="flex-1 bg-muted/20">{children}</div>
+        <div className="flex-1 bg-muted/40 dark:bg-neutral-950/40">{children}</div>
       </div>
     </div>
   );
