@@ -42,17 +42,18 @@ export function Navbar() {
   const { user, company } = useAuthStore();
   const logoutMutation = useLogout();
 
-  // Sync initial theme from localStorage or document class
+  // Sync initial theme once on mount
   React.useEffect(() => {
     if (typeof window !== 'undefined') {
-      const isDark =
-        document.documentElement.classList.contains('dark') ||
-        localStorage.getItem('theme') === 'dark';
-      if (isDark && theme !== 'dark') {
+      const savedTheme = localStorage.getItem('theme');
+      const hasDarkClass = document.documentElement.classList.contains('dark');
+      if (savedTheme === 'dark' || (savedTheme === null && hasDarkClass)) {
         setTheme('dark');
+      } else if (savedTheme === 'light') {
+        setTheme('light');
       }
     }
-  }, [setTheme, theme]);
+  }, []); // Run ONLY once on mount
 
   // Keyboard shortcut: Cmd+B / Ctrl+B to toggle sidebar
   React.useEffect(() => {

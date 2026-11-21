@@ -43,7 +43,7 @@ export default function RootLayout({
                 const t = localStorage.getItem('theme');
                 if (t === 'dark') {
                   document.documentElement.classList.add('dark');
-                } else if (t === 'light') {
+                } else {
                   document.documentElement.classList.remove('dark');
                 }
               } catch (e) {}

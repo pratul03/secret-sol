@@ -51,6 +51,9 @@ export const useUiStore = create<UiState>((set, get) => ({
       } else {
         root.classList.remove('dark');
       }
+      try {
+        localStorage.setItem('theme', theme);
+      } catch (e) {}
     }
     set({ theme });
   },

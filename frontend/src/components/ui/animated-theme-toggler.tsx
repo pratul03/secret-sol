@@ -233,15 +233,19 @@ export const AnimatedThemeToggler = ({
 
     const applyTheme = () => {
       const newTheme = !isDark
-      // Always toggle the class synchronously so the View Transitions API
-      // snapshots the new theme inside the startViewTransition callback.
-      document.documentElement.classList.toggle("dark")
+      if (newTheme) {
+        document.documentElement.classList.add("dark")
+      } else {
+        document.documentElement.classList.remove("dark")
+      }
       if (isControlled) {
         onThemeChange?.(newTheme ? "dark" : "light")
       } else {
         setInternalIsDark(newTheme)
-        localStorage.setItem("theme", newTheme ? "dark" : "light")
       }
+      try {
+        localStorage.setItem("theme", newTheme ? "dark" : "light")
+      } catch (e) {}
     }
 
     if (typeof document.startViewTransition !== "function") {
@@ -267,7 +271,11 @@ export const AnimatedThemeToggler = ({
     // Pin the collapsed clip-path via CSS so Firefox does not paint the new
     // theme unclipped between snapshot and the ready.then() JS animation.
     root.style.setProperty("--magicui-theme-vt-clip-from", clipPath[0])
+
+    let cleanedUp = false
     const cleanup = () => {
+      if (cleanedUp) return
+      cleanedUp = true
       isTransitioningRef.current = false
       delete root.dataset.magicuiThemeVt
       root.style.removeProperty("--magicui-theme-toggle-vt-duration")
@@ -275,35 +283,60 @@ export const AnimatedThemeToggler = ({
       cancelAnim()
     }
 
-    isTransitioningRef.current = true
-    const transition = document.startViewTransition(() => {
-      flushSync(applyTheme)
-    })
-    if (typeof transition?.finished?.finally === "function") {
-      transition.finished.finally(cleanup).catch(() => {})
-    } else {
-      cleanup()
-    }
+    const safetyTimeout = setTimeout(cleanup, duration + 250)
 
-    const ready = transition?.ready
-    if (ready && typeof ready.then === "function") {
-      ready
-        .then(() => {
-          const anim = document.documentElement.animate(
-            {
-              clipPath,
-            },
-            {
-              duration,
-              // Star: linear avoids easing overshoot that fights polygon interpolation at t→1; VT group duration is synced above.
-              easing: shape === "star" ? "linear" : "ease-in-out",
-              fill: "forwards",
-              pseudoElement: "::view-transition-new(root)",
+    isTransitioningRef.current = true
+    try {
+      const transition = document.startViewTransition(() => {
+        try {
+          flushSync(applyTheme)
+        } catch {
+          applyTheme()
+        }
+      })
+
+      if (typeof transition?.finished?.finally === "function") {
+        transition.finished
+          .finally(() => {
+            clearTimeout(safetyTimeout)
+            cleanup()
+          })
+          .catch(() => {
+            clearTimeout(safetyTimeout)
+            cleanup()
+          })
+      } else {
+        clearTimeout(safetyTimeout)
+        cleanup()
+      }
+
+      const ready = transition?.ready
+      if (ready && typeof ready.then === "function") {
+        ready
+          .then(() => {
+            try {
+              const anim = document.documentElement.animate(
+                {
+                  clipPath,
+                },
+                {
+                  duration,
+                  // Star: linear avoids easing overshoot that fights polygon interpolation at t→1; VT group duration is synced above.
+                  easing: shape === "star" ? "linear" : "ease-in-out",
+                  fill: "forwards",
+                  pseudoElement: "::view-transition-new(root)",
+                }
+              )
+              activeAnimRef.current = anim
+            } catch {
+              // Browser may not support pseudoElement in Web Animations API
             }
-          )
-          activeAnimRef.current = anim
-        })
-        .catch(() => {})
+          })
+          .catch(() => {})
+      }
+    } catch {
+      clearTimeout(safetyTimeout)
+      cleanup()
     }
   }, [
     shape,
