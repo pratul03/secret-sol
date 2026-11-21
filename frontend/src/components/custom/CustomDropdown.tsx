@@ -69,7 +69,7 @@ export function CustomDropdown({
           aria-expanded={open}
           disabled={disabled}
           className={cn(
-            'justify-between h-10 font-normal px-3',
+            'justify-between h-8.5 rounded-lg border-input bg-background/50 px-3 py-1.5 text-xs font-normal shadow-2xs hover:bg-background focus:bg-background transition-colors w-full',
             !value && 'text-muted-foreground',
             className
           )}

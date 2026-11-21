@@ -66,6 +66,7 @@ export interface DynamicModularFormProps {
   cancelLabel?: string;
   isReadOnly?: boolean;
   className?: string;
+  variant?: 'card' | 'plain';
 }
 
 const EMPTY_INITIAL_VALUES: Record<string, unknown> = {};
@@ -80,6 +81,7 @@ export function DynamicModularForm({
   cancelLabel = 'Cancel',
   isReadOnly = false,
   className,
+  variant = 'plain',
 }: DynamicModularFormProps) {
   const [values, setValues] = React.useState<Record<string, unknown>>(() => initialValues || {});
   const prevInitialValuesRef = React.useRef(initialValues);
@@ -234,6 +236,7 @@ export function DynamicModularForm({
               }
             }}
             placeholder={field.placeholder}
+            disabled={disabled}
           />
         );
 
@@ -334,77 +337,145 @@ export function DynamicModularForm({
   };
 
   return (
-    <form onSubmit={handleSubmit} className={cn('space-y-6', className)}>
-      {sections.map((section) => (
-        <Card key={section.id} className="bg-card">
-          {(section.title || section.description) && (
-            <CardHeader className="pb-3">
-              {section.title && <CardTitle className="text-base">{section.title}</CardTitle>}
-              {section.description && (
-                <CardDescription className="text-xs">{section.description}</CardDescription>
-              )}
-            </CardHeader>
-          )}
+    <form onSubmit={handleSubmit} className={cn('space-y-4', className)}>
+      {sections.map((section) => {
+        const isPlain = variant === 'plain' || sections.length === 1;
 
-          <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {section.fields.map((field) => {
-              const error = touched[field.name] ? errors[field.name] : undefined;
-              const isFullWidth = field.colSpan === 2 || field.type === 'textarea';
-
-              return (
-                <div
-                  key={field.name}
-                  className={cn(
-                    'flex flex-col gap-1.5',
-                    isFullWidth && 'md:col-span-2'
+        if (isPlain) {
+          return (
+            <div key={section.id} className="space-y-3">
+              {sections.length > 1 && section.title && (
+                <div className="border-b border-border/60 pb-1.5 mb-2">
+                  <h3 className="text-xs font-semibold text-foreground">{section.title}</h3>
+                  {section.description && (
+                    <p className="text-[11px] text-muted-foreground">{section.description}</p>
                   )}
-                >
-                  <div className="flex items-center justify-between">
-                    <Label
-                      htmlFor={field.name}
-                      className="text-xs font-semibold text-foreground flex items-center gap-1"
-                    >
-                      {field.label}
-                      {field.required && !isReadOnly && (
-                        <span className="text-destructive">*</span>
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {section.fields.map((field) => {
+                  const error = touched[field.name] ? errors[field.name] : undefined;
+                  const isFullWidth = field.colSpan === 2 || field.type === 'textarea';
+
+                  return (
+                    <div
+                      key={field.name}
+                      className={cn(
+                        'flex flex-col gap-1',
+                        isFullWidth && 'sm:col-span-2'
                       )}
-                    </Label>
-                    {field.description && !isReadOnly && (
-                      <span className="text-[11px] text-muted-foreground">
-                        {field.description}
+                    >
+                      <div className="flex items-center justify-between">
+                        <Label
+                          htmlFor={field.name}
+                          className="text-[11px] font-semibold text-foreground flex items-center gap-0.5"
+                        >
+                          {field.label}
+                          {field.required && !isReadOnly && (
+                            <span className="text-destructive">*</span>
+                          )}
+                        </Label>
+                        {field.description && !isReadOnly && (
+                          <span className="text-[10px] text-muted-foreground">
+                            {field.description}
+                          </span>
+                        )}
+                      </div>
+
+                      {renderFieldInput(field)}
+
+                      {error && (
+                        <span className="text-[11px] text-destructive font-medium mt-0.5">
+                          {error}
+                        </span>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        }
+
+        return (
+          <Card key={section.id} className="bg-card">
+            {(section.title || section.description) && (
+              <CardHeader className="pb-3">
+                {section.title && <CardTitle className="text-base">{section.title}</CardTitle>}
+                {section.description && (
+                  <CardDescription className="text-xs">{section.description}</CardDescription>
+                )}
+              </CardHeader>
+            )}
+
+            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {section.fields.map((field) => {
+                const error = touched[field.name] ? errors[field.name] : undefined;
+                const isFullWidth = field.colSpan === 2 || field.type === 'textarea';
+
+                return (
+                  <div
+                    key={field.name}
+                    className={cn(
+                      'flex flex-col gap-1',
+                      isFullWidth && 'md:col-span-2'
+                    )}
+                  >
+                    <div className="flex items-center justify-between">
+                      <Label
+                        htmlFor={field.name}
+                        className="text-[11px] font-semibold text-foreground flex items-center gap-0.5"
+                      >
+                        {field.label}
+                        {field.required && !isReadOnly && (
+                          <span className="text-destructive">*</span>
+                        )}
+                      </Label>
+                      {field.description && !isReadOnly && (
+                        <span className="text-[10px] text-muted-foreground">
+                          {field.description}
+                        </span>
+                      )}
+                    </div>
+
+                    {renderFieldInput(field)}
+
+                    {error && (
+                      <span className="text-[11px] text-destructive font-medium mt-0.5">
+                        {error}
                       </span>
                     )}
                   </div>
-
-                  {renderFieldInput(field)}
-
-                  {error && (
-                    <span className="text-xs text-destructive mt-0.5">
-                      {error}
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-          </CardContent>
-        </Card>
-      ))}
+                );
+              })}
+            </CardContent>
+          </Card>
+        );
+      })}
 
       {!isReadOnly && (
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex items-center justify-end gap-2 pt-3 border-t border-border/50">
           {onCancel && (
             <Button
               type="button"
               variant="outline"
+              size="sm"
               onClick={onCancel}
               disabled={isLoading}
+              className="h-8 px-3 rounded-lg text-xs"
             >
               {cancelLabel}
             </Button>
           )}
 
-          <Button type="submit" disabled={isLoading} className="min-w-[120px]">
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          <Button
+            type="submit"
+            size="sm"
+            disabled={isLoading}
+            className="h-8 px-4 rounded-lg text-xs font-semibold min-w-[100px]"
+          >
+            {isLoading && <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" />}
             {submitLabel}
           </Button>
         </div>

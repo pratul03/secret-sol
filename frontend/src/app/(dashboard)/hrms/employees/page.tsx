@@ -33,6 +33,8 @@ const EMPLOYEE_FORM_FIELDS: FormFieldDef[] = [
   { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'e.g. Verma', required: true },
   { name: 'email', label: 'Work Email', type: 'email', placeholder: 'rahul@bizcore.io', required: true },
   { name: 'phone', label: 'Contact Phone', type: 'phone', placeholder: '+91 98765 43210' },
+  { name: 'department', label: 'Department', type: 'text', placeholder: 'e.g. Finance & Accounts' },
+  { name: 'designation', label: 'Designation', type: 'text', placeholder: 'e.g. Senior Accountant' },
   {
     name: 'gender',
     label: 'Gender',
@@ -44,7 +46,7 @@ const EMPLOYEE_FORM_FIELDS: FormFieldDef[] = [
     ],
   },
   { name: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
-  { name: 'joiningDate', label: 'Joining Date', type: 'date' },
+  { name: 'joiningDate', label: 'Joining Date', type: 'date', colSpan: 2 },
 ];
 
 const EMPLOYEE_FORM_SECTIONS = [
@@ -184,15 +186,16 @@ export default function EmployeesPage() {
       />
 
       <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <DialogTitle>Add New Employee</DialogTitle>
-            <DialogDescription>
-              Create a new employee profile in your organization database.
+        <DialogContent className="max-w-xl p-6 rounded-2xl border-border bg-card shadow-2xl">
+          <DialogHeader className="pb-3 border-b border-border/50">
+            <DialogTitle className="text-lg font-bold tracking-tight">Add New Employee</DialogTitle>
+            <DialogDescription className="text-xs text-muted-foreground">
+              Enter employee credentials, contact details, and department assignment.
             </DialogDescription>
           </DialogHeader>
           <DynamicModularForm
             sections={EMPLOYEE_FORM_SECTIONS}
+            variant="plain"
             onSubmit={handleCreate}
             submitLabel="Save Employee"
             isLoading={createMutation.isPending}
