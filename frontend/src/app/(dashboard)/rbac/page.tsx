@@ -39,6 +39,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 
 export default function RbacPage() {
   const { data: roles = [], isLoading: isLoadingRoles, refetch: refetchRoles } = useRoles();
@@ -57,6 +58,7 @@ export default function RbacPage() {
   const [newRoleDesc, setNewRoleDesc] = React.useState('');
   const [selectedRoleId, setSelectedRoleId] = React.useState<string | null>(null);
   const [permSearch, setPermSearch] = React.useState('');
+  const [pendingPermId, setPendingPermId] = React.useState<string | null>(null);
 
   // Active role selected for editing permissions
   const activeRole = React.useMemo(
@@ -67,7 +69,7 @@ export default function RbacPage() {
   // Optimistic local state for assigned permission IDs/keys
   const [assignedPermIds, setAssignedPermIds] = React.useState<Set<string>>(new Set());
 
-  // Synchronize assigned permissions when activeRole changes
+  // Synchronize assigned permissions ONLY when opening a different role to prevent re-render flickering
   React.useEffect(() => {
     if (activeRole) {
       const set = new Set<string>();
@@ -80,7 +82,7 @@ export default function RbacPage() {
     } else {
       setAssignedPermIds(new Set());
     }
-  }, [activeRole]);
+  }, [activeRole?.id]);
 
   // Group permissions by module
   const permissionsByModule = React.useMemo(() => {
@@ -129,12 +131,14 @@ export default function RbacPage() {
     }
   };
 
-  // Toggle permission for selected role with optimistic UI feedback
+  // Toggle permission for selected role with optimistic UI feedback & zero-blink updates
   const handleTogglePermission = async (
     role: RoleItem,
     perm: PermissionItem,
     targetChecked: boolean,
   ) => {
+    setPendingPermId(perm.id);
+
     // 1. Immediate optimistic update in UI
     setAssignedPermIds((prev) => {
       const next = new Set(prev);
@@ -160,7 +164,6 @@ export default function RbacPage() {
           permissionId: perm.id,
         });
       }
-      await refetchRoles();
     } catch (err) {
       // Revert optimistic state on error
       setAssignedPermIds((prev) => {
@@ -175,6 +178,8 @@ export default function RbacPage() {
         return next;
       });
       console.error('Failed to toggle permission:', err);
+    } finally {
+      setPendingPermId(null);
     }
   };
 
@@ -561,54 +566,59 @@ export default function RbacPage() {
             ) : (
               Object.entries(permissionsByModule).map(([mod, perms]) => (
                 <div key={mod} className="rounded-xl border border-border/70 overflow-hidden shadow-2xs">
-                  <div className="bg-muted/40 px-3 py-1.5 border-b border-border/70 flex items-center justify-between">
+                  <div className="bg-muted/40 px-3.5 py-2 border-b border-border/70 flex items-center justify-between">
                     <span className="text-xs font-bold text-foreground uppercase tracking-wider">
                       {mod}
                     </span>
-                    <span className="text-[10px] font-semibold text-muted-foreground">
+                    <span className="text-[11px] font-semibold text-muted-foreground">
                       {perms.length} privileges
                     </span>
                   </div>
 
-                  <div className="divide-y divide-border/40">
+                  <div className="p-2.5 space-y-2">
                     {perms.map((perm) => {
                       const isAssigned =
                         assignedPermIds.has(perm.id) || assignedPermIds.has(perm.key);
+                      const isPending = pendingPermId === perm.id;
 
                       return (
                         <div
                           key={perm.id}
-                          className="px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
+                          className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/70 bg-card hover:border-border transition-all shadow-2xs"
                         >
-                          <div className="flex flex-col pr-2">
-                            <span className="font-mono text-xs font-semibold text-foreground">
-                              {perm.key}
-                            </span>
-                            <span className="text-[11px] text-muted-foreground">
-                              {perm.description || `${perm.action} action on ${perm.resource}`}
-                            </span>
+                          <div className="flex items-center gap-3 min-w-0">
+                            {/* Feature Icon Container matching image reference */}
+                            <div
+                              className={cn(
+                                'h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs',
+                                isAssigned
+                                  ? 'bg-emerald-500 text-white shadow-emerald-500/20'
+                                  : 'bg-muted text-muted-foreground/60 border border-border/60',
+                              )}
+                            >
+                              <Plus className={cn('h-5 w-5', isAssigned ? 'text-white' : 'text-muted-foreground/70')} />
+                            </div>
+
+                            {/* Feature Title and Description */}
+                            <div className="flex flex-col min-w-0">
+                              <span className="text-xs sm:text-sm font-semibold text-foreground truncate">
+                                {perm.description || perm.key}
+                              </span>
+                              <span className="font-mono text-[11px] text-muted-foreground/80 line-clamp-1">
+                                {perm.key}
+                              </span>
+                            </div>
                           </div>
 
-                          <div className="flex items-center gap-2.5 shrink-0">
-                            <span
-                              className={`text-[11px] font-semibold select-none transition-colors ${
-                                isAssigned
-                                  ? 'text-emerald-600 dark:text-emerald-400 font-bold'
-                                  : 'text-muted-foreground/70'
-                              }`}
-                            >
-                              {isAssigned ? 'Enabled' : 'Disabled'}
-                            </span>
-                            <Switch
-                              checked={isAssigned}
-                              onCheckedChange={(checked) =>
-                                activeRole && handleTogglePermission(activeRole, perm, checked)
-                              }
-                              disabled={
-                                assignPermMutation.isPending || removePermMutation.isPending
-                              }
-                            />
-                          </div>
+                          {/* Toggle Switch */}
+                          <Switch
+                            checked={isAssigned}
+                            onCheckedChange={(checked) =>
+                              activeRole && handleTogglePermission(activeRole, perm, checked)
+                            }
+                            disabled={isPending}
+                            className="shrink-0"
+                          />
                         </div>
                       );
                     })}

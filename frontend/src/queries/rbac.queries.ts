@@ -100,8 +100,29 @@ export function useAssignPermission() {
       const res = await api.post(`/rbac/roles/${roleId}/permissions`, { permissionId, dataScope });
       return res.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: RBAC_KEYS.roles });
+    onSuccess: (data, variables) => {
+      // In-place optimistic cache update avoids full query refetch & UI blinking
+      queryClient.setQueryData<RoleItem[]>(RBAC_KEYS.roles, (old) => {
+        if (!old) return old;
+        return old.map((r) => {
+          if (r.id !== variables.roleId) return r;
+          const exists = r.rolePermissions?.some(
+            (rp) => rp.permissionId === variables.permissionId,
+          );
+          if (exists) return r;
+          return {
+            ...r,
+            rolePermissions: [
+              ...(r.rolePermissions || []),
+              {
+                id: (data as any)?.id || `perm-${Date.now()}`,
+                permissionId: variables.permissionId,
+                dataScope: variables.dataScope,
+              },
+            ],
+          };
+        });
+      });
     },
   });
 }
@@ -113,8 +134,20 @@ export function useRemovePermission() {
       const res = await api.delete(`/rbac/roles/${roleId}/permissions/${permissionId}`);
       return res.data;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: RBAC_KEYS.roles });
+    onSuccess: (_, variables) => {
+      // In-place optimistic cache update avoids full query refetch & UI blinking
+      queryClient.setQueryData<RoleItem[]>(RBAC_KEYS.roles, (old) => {
+        if (!old) return old;
+        return old.map((r) => {
+          if (r.id !== variables.roleId) return r;
+          return {
+            ...r,
+            rolePermissions: (r.rolePermissions || []).filter(
+              (rp) => rp.permissionId !== variables.permissionId,
+            ),
+          };
+        });
+      });
     },
   });
 }
