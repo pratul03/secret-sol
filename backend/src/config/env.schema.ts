@@ -36,7 +36,11 @@ export const envSchema = zg.object({
   SMTP_PASSWORD: zg.string().optional(),
   EMAIL_FROM: zg.string().optional(),
 
-  FEATURE_CODES: zg.defaulted(zg.string(), '100'),
+  ENABLE_ALL_FEATURES: zg.defaulted(zg.coerce.boolean(), true),
+  FEATURE_CODES: zg.defaulted(
+    zg.string(),
+    '100,201,202,203,204,205,206,301,302,303,401,402,501,601,701,801,851,860,900,910,911,912',
+  ),
 
   CLIENT_NAME: zg.string({ minLength: 1 }),
   DEFAULT_CURRENCY: zg.defaulted(zg.string(), 'INR'),

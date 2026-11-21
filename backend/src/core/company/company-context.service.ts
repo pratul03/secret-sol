@@ -26,12 +26,15 @@ export class CompanyContextService {
   }
 
   /**
-   * Get the active company ID. Throws if context is not set.
+   * Get the active company ID. Returns empty string if not in context instead of throwing.
    */
-  getCompanyId(): string {
+  getCompanyId(required = false): string {
     const store = this.als.getStore();
     if (!store?.companyId) {
-      throw new Error('CompanyContextService: companyId is not available in the current context');
+      if (required) {
+        throw new Error('CompanyContextService: companyId is not available in the current context');
+      }
+      return '';
     }
     return store.companyId;
   }

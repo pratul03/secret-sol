@@ -87,7 +87,7 @@ export class AccountingController {
     return this.accountingService.createJournalEntry(companyId, dto, actor);
   }
 
-  @Get('journal-entries')
+  @Get(['journal-entries', 'journals'])
   @ApiOperation({ summary: 'List journal entries with pagination and filters' })
   @RequirePermission('accounting.journals.read')
   async listJournalEntries(@CompanyId() companyId: string, @Query() query: QueryJournalEntriesDto) {

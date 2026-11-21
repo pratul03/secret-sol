@@ -25,28 +25,28 @@ export class CompanyController {
   @Get()
   @RequirePermission('core.company.read')
   async getProfile(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.companyService.getCompanyProfile(companyId);
   }
 
   @Patch()
   @RequirePermission('core.company.update')
   async updateProfile(@Body() dto: UpdateCompanyDto, @Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.companyService.updateCompanyProfile(companyId, dto);
   }
 
   @Get('branches')
   @RequirePermission('core.company.read')
   async listBranches(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.companyService.listBranches(companyId);
   }
 
   @Post('branches')
   @RequirePermission('core.company.update')
   async createBranch(@Body() dto: CreateBranchDto, @Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.companyService.createBranch(companyId, dto);
   }
 }

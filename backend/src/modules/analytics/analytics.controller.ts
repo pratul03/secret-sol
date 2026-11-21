@@ -25,31 +25,31 @@ export class AnalyticsController {
 
   @Get('overview')
   async getOverview(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.analyticsService.getExecutiveOverview(companyId);
   }
 
   @Get('sales')
   async getSalesAnalytics(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.analyticsService.getSalesAnalytics(companyId);
   }
 
   @Get('hrms')
   async getHrmsAnalytics(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.analyticsService.getHrmsAnalytics(companyId);
   }
 
   @Get('inventory')
   async getInventoryAnalytics(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.analyticsService.getInventoryAnalytics(companyId);
   }
 
   @Get('financial')
   async getFinancialAnalytics(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
     return this.analyticsService.getFinancialAnalytics(companyId);
   }
 }

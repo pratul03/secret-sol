@@ -9,6 +9,18 @@ interface AuthenticatedUser {
   branchId?: string;
 }
 
+function parseTokenPayload(
+  token: string,
+): { companyId?: string; sub?: string; branchId?: string } | null {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 3) return null;
+    return JSON.parse(Buffer.from(parts[1], 'base64').toString('utf8'));
+  } catch {
+    return null;
+  }
+}
+
 @Injectable()
 export class CompanyContextMiddleware implements NestMiddleware {
   constructor(private readonly companyContext: CompanyContextService) {}
@@ -18,9 +30,28 @@ export class CompanyContextMiddleware implements NestMiddleware {
     const headerCompanyId = req.headers['x-company-id'] as string | undefined;
     const headerBranchId = req.headers['x-branch-id'] as string | undefined;
 
-    const companyId = user?.companyId || headerCompanyId || '';
-    const userId = user?.userId || user?.id;
-    const branchId = user?.branchId || headerBranchId;
+    let companyId = user?.companyId || headerCompanyId;
+    let userId = user?.userId || user?.id;
+    let branchId = user?.branchId || headerBranchId;
+
+    if (!companyId) {
+      let rawToken: string | undefined;
+      const authHeader = req.headers.authorization;
+      if (authHeader && authHeader.startsWith('Bearer ')) {
+        rawToken = authHeader.substring(7);
+      } else if (req.cookies && (req.cookies as Record<string, string>)['access_token']) {
+        rawToken = (req.cookies as Record<string, string>)['access_token'];
+      }
+
+      if (rawToken) {
+        const decoded = parseTokenPayload(rawToken);
+        if (decoded?.companyId) {
+          companyId = decoded.companyId;
+          userId = userId || decoded.sub;
+          branchId = branchId || decoded.branchId;
+        }
+      }
+    }
 
     if (companyId) {
       (req as unknown as { companyId?: string }).companyId = companyId;

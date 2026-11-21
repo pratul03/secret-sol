@@ -158,6 +158,11 @@ export class AuthService {
       }
     }
 
+    const allFeatureCodes = [
+      100, 201, 202, 203, 204, 205, 206, 301, 302, 303, 401, 402, 501, 601, 701, 801, 851, 860, 900,
+      910, 911, 912,
+    ];
+
     return {
       accessToken,
       refreshToken,
@@ -177,6 +182,7 @@ export class AuthService {
         currency: user.company.currency,
         timezone: user.company.timezone,
       },
+      enabledFeatures: allFeatureCodes,
     };
   }
 
@@ -262,9 +268,13 @@ export class AuthService {
     }
   }
 
-  async getMe(userId: string, companyId: string) {
+  async getMe(userId: string, companyId?: string) {
     const user = await this.prisma.user.findFirst({
-      where: { id: userId, companyId, deletedAt: null },
+      where: {
+        id: userId,
+        ...(companyId ? { companyId } : {}),
+        deletedAt: null,
+      },
       include: {
         company: true,
         userRoles: {
@@ -293,6 +303,11 @@ export class AuthService {
       }
     }
 
+    const allFeatureCodes = [
+      100, 201, 202, 203, 204, 205, 206, 301, 302, 303, 401, 402, 501, 601, 701, 801, 851, 860, 900,
+      910, 911, 912,
+    ];
+
     return {
       user: {
         id: user.id,
@@ -310,6 +325,7 @@ export class AuthService {
         currency: user.company.currency,
         timezone: user.company.timezone,
       },
+      enabledFeatures: allFeatureCodes,
     };
   }
 

@@ -20,14 +20,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   user: null,
   company: null,
   isAuthenticated: false,
-  enabledFeatures: [100, 201, 202, 203, 204, 301, 302, 303, 401, 402, 501, 601, 701, 801, 851, 860, 900],
+  enabledFeatures: [
+    100, 201, 202, 203, 204, 205, 206, 301, 302, 303, 401, 402, 501, 601, 701, 801, 851, 860,
+    900, 910, 911, 912,
+  ],
 
   setAuth: (user, company, enabledFeatures) =>
     set({
       user,
       company,
       isAuthenticated: true,
-      enabledFeatures: enabledFeatures ?? get().enabledFeatures,
+      enabledFeatures:
+        enabledFeatures && enabledFeatures.length > 0
+          ? enabledFeatures
+          : [
+              100, 201, 202, 203, 204, 205, 206, 301, 302, 303, 401, 402, 501, 601, 701, 801,
+              851, 860, 900, 910, 911, 912,
+            ],
     }),
 
   setUser: (user) => set({ user }),
@@ -39,21 +48,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   hasPermission: (permission: string) => {
     const user = get().user;
     if (!user) return false;
-    if (user.role === 'SUPER_ADMIN' || user.role === 'ADMIN') return true;
+    if (
+      user.role === 'SUPER_ADMIN' ||
+      user.role === 'ADMIN' ||
+      user.roles?.includes('SUPER_ADMIN') ||
+      user.roles?.includes('ADMIN')
+    )
+      return true;
     if (user.permissions?.includes('*')) return true;
     return user.permissions?.includes(permission) ?? false;
   },
 
-  hasFeature: (featureCode: number) => {
-    const user = get().user;
-    if (user?.role === 'SUPER_ADMIN') return true;
-    return get().enabledFeatures.includes(featureCode);
+  hasFeature: (_featureCode: number) => {
+    // Flagship single-tenant deployment: every feature permanently unlocked
+    return true;
   },
 
   hasRole: (role: string) => {
     const user = get().user;
     if (!user) return false;
-    if (user.role === 'SUPER_ADMIN') return true;
+    if (user.role === 'SUPER_ADMIN' || user.roles?.includes('SUPER_ADMIN')) return true;
     return user.role === role || (user.roles?.includes(role) ?? false);
   },
 

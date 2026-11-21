@@ -38,8 +38,8 @@ export class AskController {
   @Post()
   @HttpCode(HttpStatus.OK)
   async ask(@Body() dto: AskQuestionDto, @Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
-    const userId = this.companyContext.getUserId() || req.user?.id || req.user?.userId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
+    const userId = req.user?.id || req.user?.userId || this.companyContext.getUserId() || '';
 
     return this.askService.processQuestion(companyId, userId, dto);
   }
@@ -47,16 +47,16 @@ export class AskController {
   @Post('feedback')
   @HttpCode(HttpStatus.OK)
   async feedback(@Body() dto: AskFeedbackDto, @Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
-    const userId = this.companyContext.getUserId() || req.user?.id || req.user?.userId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
+    const userId = req.user?.id || req.user?.userId || this.companyContext.getUserId() || '';
 
     return this.askService.recordFeedback(companyId, userId, dto);
   }
 
   @Get('conversations')
   async getConversations(@Query('limit') limit: string, @Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
-    const userId = this.companyContext.getUserId() || req.user?.id || req.user?.userId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
+    const userId = req.user?.id || req.user?.userId || this.companyContext.getUserId() || '';
 
     const parsedLimit = limit ? parseInt(limit, 10) : 20;
     return this.askService.getConversations(companyId, userId, parsedLimit);
@@ -64,8 +64,8 @@ export class AskController {
 
   @Get('conversations/:id')
   async getConversationMessages(@Param('id') id: string, @Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
-    const userId = this.companyContext.getUserId() || req.user?.id || req.user?.userId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
+    const userId = req.user?.id || req.user?.userId || this.companyContext.getUserId() || '';
 
     return this.askService.getConversationMessages(companyId, userId, id);
   }

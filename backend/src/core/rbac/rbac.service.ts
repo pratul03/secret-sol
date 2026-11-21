@@ -38,6 +38,13 @@ export class RbacService {
     const userRoles = await this.rbacRepo.getUserRolesWithPermissions(userId, companyId);
     const permissionsMap = new Map<string, UserPermissionPayload>();
 
+    const isSuperAdmin = userRoles.some(
+      (ur) => ur.role.name === 'SUPER_ADMIN' || ur.role.name === 'ADMIN',
+    );
+    if (isSuperAdmin) {
+      permissionsMap.set('*', { key: '*', dataScope: 'COMPANY' });
+    }
+
     for (const ur of userRoles) {
       for (const rp of ur.role.rolePermissions) {
         if (rp.permission && !permissionsMap.has(rp.permission.key)) {

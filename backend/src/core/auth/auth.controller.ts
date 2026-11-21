@@ -84,7 +84,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @UseGuards(JwtAuthGuard)
   async logout(@Req() req: RequestWithUser, @Res({ passthrough: true }) res: Response) {
-    const userId = this.companyContext.getUserId() || req.user?.id || req.user?.userId || '';
+    const userId = req.user?.id || req.user?.userId || this.companyContext.getUserId() || '';
     const refreshToken = (req.cookies as Record<string, string>)?.['refresh_token'];
 
     await this.authService.logout(userId, refreshToken);
@@ -96,8 +96,8 @@ export class AuthController {
   @Get('me')
   @UseGuards(JwtAuthGuard)
   async getMe(@Req() req: RequestWithUser) {
-    const companyId = this.companyContext.getCompanyId() || req.user?.companyId || '';
-    const userId = this.companyContext.getUserId() || req.user?.id || req.user?.userId || '';
+    const companyId = req.user?.companyId || this.companyContext.getCompanyId() || '';
+    const userId = req.user?.id || req.user?.userId || this.companyContext.getUserId() || '';
 
     return this.authService.getMe(userId, companyId);
   }

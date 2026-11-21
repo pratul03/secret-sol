@@ -8,6 +8,7 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 @Injectable()
 export class FeatureGuard implements CanActivate {
   private readonly licensedCodes: Set<number>;
+  private readonly enableAll: boolean;
 
   constructor(
     private readonly reflector: Reflector,
@@ -15,7 +16,11 @@ export class FeatureGuard implements CanActivate {
     private readonly prisma: PrismaService,
   ) {
     const rawCodes =
-      this.configService.get<string>('features.raw') || process.env['FEATURE_CODES'] || '100';
+      this.configService.get<string>('features.raw') || process.env['FEATURE_CODES'] || '*';
+    const enableAllConfig = this.configService.get<boolean>('features.enableAll');
+    const enableAllEnv = process.env['ENABLE_ALL_FEATURES'] !== 'false';
+
+    this.enableAll = enableAllConfig ?? enableAllEnv;
     this.licensedCodes = new Set(
       rawCodes
         .split(',')
@@ -43,8 +48,13 @@ export class FeatureGuard implements CanActivate {
       return true; // No feature flag restriction
     }
 
+    // Single-app standalone license mode: all features permanently enabled
+    if (this.enableAll) {
+      return true;
+    }
+
     // Step 1: Check license ceiling (env/license file)
-    if (!this.licensedCodes.has(requiredFeatureCode)) {
+    if (!this.licensedCodes.has(requiredFeatureCode) && !this.licensedCodes.has(-1)) {
       throw new ForbiddenException(
         `Feature ${requiredFeatureCode} is not licensed for this installation`,
       );
