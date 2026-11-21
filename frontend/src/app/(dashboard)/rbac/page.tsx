@@ -489,48 +489,25 @@ export default function RbacPage() {
         className="w-full space-y-3"
       >
         <div className="flex items-center justify-between gap-3 pt-0.5">
-          <TabsList className="h-9 p-1 bg-muted/80 dark:bg-muted/50 rounded-lg border border-border/60 inline-flex items-center gap-1 shadow-2xs">
+          <TabsList className="h-8.5 p-1 bg-muted/60 dark:bg-muted/40 rounded-lg border border-border/50 inline-flex items-center gap-1 shadow-2xs">
             <TabsTrigger
               value="roles"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+              className="flex items-center gap-1.5 h-6.5 px-3 rounded-md text-xs font-medium text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:border data-[state=active]:border-border/40 hover:text-foreground"
             >
-              <Shield className="h-3.5 w-3.5 text-primary shrink-0" />
+              <Shield className="h-3.5 w-3.5 shrink-0" />
               <span>Enterprise Roles</span>
-              <span
-                className={cn(
-                  'px-1.5 py-0.5 rounded-full text-[10px] font-bold transition-colors leading-none',
-                  activeTab === 'roles'
-                    ? 'bg-primary/15 text-primary'
-                    : 'bg-muted-foreground/15 text-muted-foreground',
-                )}
-              >
-                {roles.length}
-              </span>
+              <span className="text-[11px] text-muted-foreground/80 font-normal">({roles.length})</span>
             </TabsTrigger>
 
             <TabsTrigger
               value="matrix"
-              className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
+              className="flex items-center gap-1.5 h-6.5 px-3 rounded-md text-xs font-medium text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:border data-[state=active]:border-border/40 hover:text-foreground"
             >
-              <Key className="h-3.5 w-3.5 text-amber-500 shrink-0" />
+              <Key className="h-3.5 w-3.5 shrink-0" />
               <span>Permissions Directory</span>
-              <span
-                className={cn(
-                  'px-1.5 py-0.5 rounded-full text-[10px] font-bold transition-colors leading-none',
-                  activeTab === 'matrix'
-                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                    : 'bg-muted-foreground/15 text-muted-foreground',
-                )}
-              >
-                {permissions.length}
-              </span>
+              <span className="text-[11px] text-muted-foreground/80 font-normal">({permissions.length})</span>
             </TabsTrigger>
           </TabsList>
-
-          <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground font-medium">
-            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-            <span>Active Policy: <strong className="text-foreground">Enforced</strong></span>
-          </div>
         </div>
 
         {/* Tab 1: Roles Table */}
