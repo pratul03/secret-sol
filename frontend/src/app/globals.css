@@ -82,3 +82,125 @@ body {
   color: var(--foreground);
   font-feature-settings: "rlig" 1, "calt" 1;
 }
+
+/* ==========================================================================
+   Canonical Status Badge Themes (Guarantees high contrast in light & dark mode)
+   ========================================================================== */
+.status-badge-emerald {
+  background-color: #ecfdf5 !important;
+  color: #047857 !important;
+  border-color: #a7f3d0 !important;
+}
+.status-badge-emerald .status-badge-dot {
+  background-color: #10b981 !important;
+}
+.dark .status-badge-emerald {
+  background-color: rgba(6, 78, 59, 0.4) !important;
+  color: #6ee7b7 !important;
+  border-color: rgba(6, 95, 70, 0.6) !important;
+}
+.dark .status-badge-emerald .status-badge-dot {
+  background-color: #34d399 !important;
+}
+
+.status-badge-amber {
+  background-color: #fffbeb !important;
+  color: #b45309 !important;
+  border-color: #fde68a !important;
+}
+.status-badge-amber .status-badge-dot {
+  background-color: #f59e0b !important;
+}
+.dark .status-badge-amber {
+  background-color: rgba(120, 53, 15, 0.4) !important;
+  color: #fcd34d !important;
+  border-color: rgba(146, 64, 14, 0.6) !important;
+}
+.dark .status-badge-amber .status-badge-dot {
+  background-color: #fbbf24 !important;
+}
+
+.status-badge-blue {
+  background-color: #eff6ff !important;
+  color: #1d4ed8 !important;
+  border-color: #bfdbfe !important;
+}
+.status-badge-blue .status-badge-dot {
+  background-color: #3b82f6 !important;
+}
+.dark .status-badge-blue {
+  background-color: rgba(30, 58, 138, 0.4) !important;
+  color: #93c5fd !important;
+  border-color: rgba(30, 64, 175, 0.6) !important;
+}
+.dark .status-badge-blue .status-badge-dot {
+  background-color: #60a5fa !important;
+}
+
+.status-badge-indigo {
+  background-color: #eef2ff !important;
+  color: #4338ca !important;
+  border-color: #c7d2fe !important;
+}
+.status-badge-indigo .status-badge-dot {
+  background-color: #6366f1 !important;
+}
+.dark .status-badge-indigo {
+  background-color: rgba(49, 46, 129, 0.4) !important;
+  color: #a5b4fc !important;
+  border-color: rgba(55, 48, 163, 0.6) !important;
+}
+.dark .status-badge-indigo .status-badge-dot {
+  background-color: #818cf8 !important;
+}
+
+.status-badge-sky {
+  background-color: #f0f9ff !important;
+  color: #0369a1 !important;
+  border-color: #bae6fd !important;
+}
+.status-badge-sky .status-badge-dot {
+  background-color: #0ea5e9 !important;
+}
+.dark .status-badge-sky {
+  background-color: rgba(12, 74, 110, 0.4) !important;
+  color: #7dd3fc !important;
+  border-color: rgba(7, 89, 133, 0.6) !important;
+}
+.dark .status-badge-sky .status-badge-dot {
+  background-color: #38bdf8 !important;
+}
+
+.status-badge-rose {
+  background-color: #fff1f2 !important;
+  color: #be123c !important;
+  border-color: #fecdd3 !important;
+}
+.status-badge-rose .status-badge-dot {
+  background-color: #f43f5e !important;
+}
+.dark .status-badge-rose {
+  background-color: rgba(136, 19, 55, 0.4) !important;
+  color: #fda4af !important;
+  border-color: rgba(159, 18, 57, 0.6) !important;
+}
+.dark .status-badge-rose .status-badge-dot {
+  background-color: #fb7185 !important;
+}
+
+.status-badge-slate {
+  background-color: #f1f5f9 !important;
+  color: #334155 !important;
+  border-color: #e2e8f0 !important;
+}
+.status-badge-slate .status-badge-dot {
+  background-color: #94a3b8 !important;
+}
+.dark .status-badge-slate {
+  background-color: rgba(30, 41, 59, 0.6) !important;
+  color: #cbd5e1 !important;
+  border-color: rgba(51, 65, 85, 0.6) !important;
+}
+.dark .status-badge-slate .status-badge-dot {
+  background-color: #64748b !important;
+}
