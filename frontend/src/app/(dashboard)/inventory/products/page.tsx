@@ -3,16 +3,15 @@
 import * as React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import {
-  Boxes,
   Plus,
-  Loader2,
-  Sparkles,
-  Package,
-  IndianRupee,
-  Layers,
+  Eye,
+  SlidersHorizontal,
+  Pencil,
+  Ban,
+  CheckCircle2,
+  MoreVertical,
   Barcode,
-  FileText,
-  AlertCircle,
+  AlertTriangle,
 } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -20,159 +19,103 @@ import { PageShell } from '@/components/layout/PageShell';
 import { DynamicModularTable, StatusBadge } from '@/components/custom';
 import {
   useProducts,
+  useProduct,
   useCategories,
   useUoms,
+  useWarehouses,
   useCreateProduct,
+  useUpdateProduct,
+  useAdjustStock,
 } from '@/queries/inventory.queries';
 import { ProductItem } from '@/types/modules.types';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Switch } from '@/components/ui/switch';
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from '@/components/ui/dialog';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
-interface ProductFormData {
-  name: string;
-  sku: string;
-  categoryId: string;
-  uomId: string;
-  costPrice: string;
-  sellingPrice: string;
-  reorderLevel: string;
-  barcode: string;
-  hsnCode: string;
-  description: string;
-  isStocked: boolean;
-}
-
-const INITIAL_FORM_DATA: ProductFormData = {
-  name: '',
-  sku: '',
-  categoryId: 'none',
-  uomId: '',
-  costPrice: '',
-  sellingPrice: '',
-  reorderLevel: '10',
-  barcode: '',
-  hsnCode: '',
-  description: '',
-  isStocked: true,
-};
+import { ProductFormDialog, ProductFormData } from './components/ProductFormDialog';
+import { StockAdjustDialog } from './components/StockAdjustDialog';
+import { ProductDetailSheet } from './components/ProductDetailSheet';
 
 export default function ProductsPage() {
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [search, setSearch] = React.useState('');
-  const [isAddOpen, setIsAddOpen] = React.useState(false);
-  const [formData, setFormData] = React.useState<ProductFormData>(INITIAL_FORM_DATA);
-  const [formErrors, setFormErrors] = React.useState<Record<string, string>>({});
 
+  // Modals state
+  const [isAddOpen, setIsAddOpen] = React.useState(false);
+  const [isEditOpen, setIsEditOpen] = React.useState(false);
+  const [isAdjustOpen, setIsAdjustOpen] = React.useState(false);
+  const [isViewOpen, setIsViewOpen] = React.useState(false);
+
+  // Selected product state
+  const [selectedProduct, setSelectedProduct] = React.useState<ProductItem | null>(null);
+
+  // Queries & Mutations
   const { data, isLoading, refetch } = useProducts({
     page,
     limit: pageSize,
     search: search || undefined,
   });
 
+  const { data: productDetail, isLoading: isLoadingDetail } = useProduct(
+    selectedProduct?.id && isViewOpen ? selectedProduct.id : undefined,
+  );
+
   const { data: categories = [] } = useCategories();
   const { data: uoms = [] } = useUoms();
+  const { data: warehouses = [] } = useWarehouses();
+
   const createProductMutation = useCreateProduct();
+  const updateProductMutation = useUpdateProduct();
+  const adjustStockMutation = useAdjustStock();
 
-  // Set default UOM when dialog opens or UOMs load
-  React.useEffect(() => {
-    if (uoms.length > 0 && !formData.uomId) {
-      const defaultUom = uoms.find((u) => u.isDefault) || uoms[0];
-      if (defaultUom) {
-        setFormData((prev) => ({ ...prev, uomId: defaultUom.id }));
-      }
-    }
-  }, [uoms, formData.uomId]);
-
-  const handleGenerateSku = () => {
-    const prefix = formData.name
-      ? formData.name
-          .replace(/[^a-zA-Z0-9]/g, '')
-          .slice(0, 4)
-          .toUpperCase()
-      : 'PRD';
-    const rand = Math.floor(100 + Math.random() * 900);
-    const generated = `${prefix || 'PRD'}-${rand}`;
-    setFormData((prev) => ({ ...prev, sku: generated }));
-    if (formErrors.sku) {
-      setFormErrors((prev) => ({ ...prev, sku: '' }));
-    }
-  };
-
-  const handleOpenAddModal = () => {
-    const defaultUom = uoms.find((u) => u.isDefault) || uoms[0];
-    setFormData({
-      ...INITIAL_FORM_DATA,
-      uomId: defaultUom ? defaultUom.id : '',
-    });
-    setFormErrors({});
+  // Handlers
+  const handleOpenAdd = () => {
     setIsAddOpen(true);
   };
 
-  const handleInputChange = (field: keyof ProductFormData, value: string | boolean) => {
-    setFormData((prev) => ({ ...prev, [field]: value }));
-    if (formErrors[field]) {
-      setFormErrors((prev) => ({ ...prev, [field]: '' }));
+  const handleOpenView = (prod: ProductItem) => {
+    setSelectedProduct(prod);
+    setIsViewOpen(true);
+  };
+
+  const handleOpenEdit = (prod: ProductItem) => {
+    setSelectedProduct(prod);
+    setIsEditOpen(true);
+  };
+
+  const handleOpenAdjust = (prod: ProductItem) => {
+    setSelectedProduct(prod);
+    setIsAdjustOpen(true);
+  };
+
+  const handleToggleDiscontinue = async (prod: ProductItem) => {
+    const rawProd = prod as any;
+    const currentlyActive = rawProd.isActive !== false && prod.status !== 'INACTIVE';
+    const nextActive = !currentlyActive;
+
+    try {
+      await updateProductMutation.mutateAsync({
+        id: prod.id,
+        isActive: nextActive,
+      });
+      toast.success(
+        nextActive
+          ? `Product "${prod.name}" has been reactivated.`
+          : `Product "${prod.name}" has been discontinued.`,
+      );
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update product status');
     }
   };
 
-  const validateForm = (): boolean => {
-    const errors: Record<string, string> = {};
-
-    if (!formData.name.trim()) {
-      errors.name = 'Product name is required';
-    }
-
-    if (!formData.sku.trim()) {
-      errors.sku = 'SKU / Item code is required';
-    }
-
-    if (!formData.uomId) {
-      errors.uomId = 'Unit of measurement is required';
-    }
-
-    if (formData.costPrice && Number(formData.costPrice) < 0) {
-      errors.costPrice = 'Cost price cannot be negative';
-    }
-
-    if (formData.sellingPrice && Number(formData.sellingPrice) < 0) {
-      errors.sellingPrice = 'Selling price cannot be negative';
-    }
-
-    if (formData.reorderLevel && Number(formData.reorderLevel) < 0) {
-      errors.reorderLevel = 'Reorder level cannot be negative';
-    }
-
-    setFormErrors(errors);
-    return Object.keys(errors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!validateForm()) {
-      toast.error('Please review the form errors before saving.');
-      return;
-    }
-
-    // Determine final UOM ID (fallback to first available if none selected)
+  const handleCreateSubmit = async (formData: ProductFormData) => {
     const effectiveUomId = formData.uomId || uoms[0]?.id;
     if (!effectiveUomId) {
       toast.error('No Unit of Measurement available. Please create a UOM first.');
@@ -200,16 +143,65 @@ export default function ProductsPage() {
       await createProductMutation.mutateAsync(payload);
       toast.success(`Product "${payload.name}" created successfully!`);
       setIsAddOpen(false);
-      setFormData(INITIAL_FORM_DATA);
       refetch();
-    } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message || 'Failed to create product. Please verify your inputs.';
-      toast.error(msg);
+    } catch (err: any) {
+      toast.error(
+        err?.response?.data?.message || 'Failed to create product. Please verify inputs.',
+      );
     }
   };
 
+  const handleEditSubmit = async (formData: ProductFormData) => {
+    if (!selectedProduct) return;
+
+    const payload = {
+      id: selectedProduct.id,
+      name: formData.name.trim(),
+      sku: formData.sku.trim().toUpperCase(),
+      uomId: formData.uomId || undefined,
+      categoryId:
+        formData.categoryId && formData.categoryId !== 'none'
+          ? formData.categoryId
+          : undefined,
+      costPrice: formData.costPrice ? parseFloat(formData.costPrice) : 0,
+      sellingPrice: formData.sellingPrice ? parseFloat(formData.sellingPrice) : 0,
+      reorderLevel: formData.reorderLevel ? parseFloat(formData.reorderLevel) : 0,
+      barcode: formData.barcode.trim() || undefined,
+      hsnCode: formData.hsnCode.trim() || undefined,
+      description: formData.description.trim() || undefined,
+      isStocked: formData.isStocked,
+      isActive: formData.isActive,
+    };
+
+    try {
+      await updateProductMutation.mutateAsync(payload);
+      toast.success(`Product "${payload.name}" updated successfully!`);
+      setIsEditOpen(false);
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to update product.');
+    }
+  };
+
+  const handleAdjustSubmit = async (params: {
+    warehouseId: string;
+    productId: string;
+    newQuantity: number;
+    reason: string;
+  }) => {
+    try {
+      await adjustStockMutation.mutateAsync(params);
+      toast.success(
+        `Stock adjusted for "${selectedProduct?.name}" to ${params.newQuantity} units.`,
+      );
+      setIsAdjustOpen(false);
+      refetch();
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to record stock adjustment.');
+    }
+  };
+
+  // Table Columns with Actions
   const columns = React.useMemo<ColumnDef<ProductItem, unknown>[]>(
     () => [
       {
@@ -227,11 +219,29 @@ export default function ProductsPage() {
       {
         accessorKey: 'name',
         header: 'Product Name',
-        cell: ({ row }) => (
-          <span className="font-medium text-foreground">
-            {typeof row.original.name === 'string' ? row.original.name : 'Cloud Platform License'}
-          </span>
-        ),
+        cell: ({ row }) => {
+          const raw = row.original as any;
+          const isDiscontinued = raw.isActive === false || row.original.status === 'INACTIVE';
+          return (
+            <div className="flex flex-col">
+              <span
+                className={`font-medium ${
+                  isDiscontinued ? 'text-muted-foreground line-through' : 'text-foreground'
+                }`}
+              >
+                {typeof row.original.name === 'string'
+                  ? row.original.name
+                  : 'Cloud Platform License'}
+              </span>
+              {raw.barcode && (
+                <span className="text-[10px] text-muted-foreground flex items-center gap-1">
+                  <Barcode className="h-3 w-3" />
+                  {raw.barcode}
+                </span>
+              )}
+            </div>
+          );
+        },
       },
       {
         accessorKey: 'category',
@@ -271,10 +281,27 @@ export default function ProductsPage() {
               : typeof row.original.unit === 'string'
               ? row.original.unit
               : 'Units';
+          const qty = Number(row.original.currentStock ?? 100);
+          const reorder = Number(row.original.reorderLevel ?? 10);
+          const isLow = qty <= reorder;
+
           return (
-            <span className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-              {Number(row.original.currentStock ?? 100)} {unitStr}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <span
+                className={`text-sm font-semibold ${
+                  isLow
+                    ? 'text-amber-600 dark:text-amber-400'
+                    : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {qty} {unitStr}
+              </span>
+              {isLow && (
+                <span title="Low stock threshold reached" className="text-amber-500">
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                </span>
+              )}
+            </div>
           );
         },
       },
@@ -282,17 +309,109 @@ export default function ProductsPage() {
         accessorKey: 'status',
         header: 'Status',
         cell: ({ row }) => {
+          const raw = row.original as any;
           const st =
-            typeof row.original.status === 'string'
+            raw.isActive === false
+              ? 'DISCONTINUED'
+              : typeof row.original.status === 'string'
               ? row.original.status
-              : (row.original as any).isActive !== false
-              ? 'ACTIVE'
-              : 'INACTIVE';
+              : 'ACTIVE';
           return <StatusBadge status={st} />;
         },
       },
+      {
+        id: 'actions',
+        header: () => <div className="text-right">Actions</div>,
+        cell: ({ row }) => {
+          const prod = row.original;
+          const rawProd = prod as any;
+          const isDiscontinued = rawProd.isActive === false || prod.status === 'INACTIVE';
+
+          return (
+            <div className="flex items-center justify-end gap-1.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="h-8 px-2 text-xs gap-1 hover:bg-secondary cursor-pointer"
+                onClick={() => handleOpenView(prod)}
+                title="View product specifications and stock holdings"
+              >
+                <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                <span className="hidden sm:inline">View</span>
+              </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 px-2 text-xs gap-1 cursor-pointer bg-card hover:bg-secondary border-border/80"
+                onClick={() => handleOpenAdjust(prod)}
+                title="Adjust inventory stock count"
+              >
+                <SlidersHorizontal className="h-3.5 w-3.5 text-primary" />
+                <span className="hidden sm:inline">Stock</span>
+              </Button>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 cursor-pointer">
+                    <MoreVertical className="h-4 w-4" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-52 rounded-xl shadow-lg border-border">
+                  <DropdownMenuItem
+                    onClick={() => handleOpenView(prod)}
+                    className="cursor-pointer gap-2"
+                  >
+                    <Eye className="h-4 w-4 text-muted-foreground" />
+                    <span>View Specifications</span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => handleOpenEdit(prod)}
+                    className="cursor-pointer gap-2"
+                  >
+                    <Pencil className="h-4 w-4 text-blue-500" />
+                    <span>Edit Product Details</span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuItem
+                    onClick={() => handleOpenAdjust(prod)}
+                    className="cursor-pointer gap-2"
+                  >
+                    <SlidersHorizontal className="h-4 w-4 text-amber-500" />
+                    <span>Adjust Stock Quantity</span>
+                  </DropdownMenuItem>
+
+                  <DropdownMenuSeparator />
+
+                  <DropdownMenuItem
+                    onClick={() => handleToggleDiscontinue(prod)}
+                    className={`cursor-pointer gap-2 ${
+                      isDiscontinued
+                        ? 'text-emerald-600 focus:text-emerald-600'
+                        : 'text-destructive focus:text-destructive'
+                    }`}
+                  >
+                    {isDiscontinued ? (
+                      <>
+                        <CheckCircle2 className="h-4 w-4" />
+                        <span>Reactivate Product</span>
+                      </>
+                    ) : (
+                      <>
+                        <Ban className="h-4 w-4" />
+                        <span>Discontinue Product</span>
+                      </>
+                    )}
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
+          );
+        },
+      },
     ],
-    [],
+    [categories, uoms, warehouses],
   );
 
   const productsList = data?.data || [];
@@ -308,7 +427,7 @@ export default function ProductsPage() {
         { label: 'Products' },
       ]}
       actions={
-        <Button onClick={handleOpenAddModal} className="gap-2 shadow-xs cursor-pointer">
+        <Button onClick={handleOpenAdd} className="gap-2 shadow-xs cursor-pointer">
           <Plus className="h-4 w-4" />
           Add Product
         </Button>
@@ -330,287 +449,50 @@ export default function ProductsPage() {
         emptyMessage="No products found in inventory"
       />
 
-      {/* Add Product Modal Dialog */}
-      <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto p-6 rounded-2xl border-border bg-card shadow-2xl">
-          <DialogHeader className="pb-4 border-b border-border/50">
-            <div className="flex items-center gap-2.5">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Package className="h-5 w-5" />
-              </div>
-              <div>
-                <DialogTitle className="text-lg font-bold tracking-tight">
-                  Add New Product
-                </DialogTitle>
-                <DialogDescription className="text-xs text-muted-foreground mt-0.5">
-                  Create a new product item with SKU, category classification, and pricing.
-                </DialogDescription>
-              </div>
-            </div>
-          </DialogHeader>
+      {/* Add Product Modal */}
+      <ProductFormDialog
+        open={isAddOpen}
+        onOpenChange={setIsAddOpen}
+        mode="add"
+        categories={categories}
+        uoms={uoms}
+        onSubmit={handleCreateSubmit}
+        isLoading={createProductMutation.isPending}
+      />
 
-          <form onSubmit={handleSubmit} className="space-y-5 pt-2">
-            {/* Section 1: Basic Identifiers */}
-            <div className="space-y-3.5">
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Boxes className="h-3.5 w-3.5" />
-                Product Information
-              </div>
+      {/* Edit Product Modal */}
+      <ProductFormDialog
+        open={isEditOpen}
+        onOpenChange={setIsEditOpen}
+        mode="edit"
+        initialData={selectedProduct}
+        categories={categories}
+        uoms={uoms}
+        onSubmit={handleEditSubmit}
+        isLoading={updateProductMutation.isPending}
+      />
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="prod-name" className="text-xs font-medium">
-                    Product Name <span className="text-destructive">*</span>
-                  </Label>
-                  <Input
-                    id="prod-name"
-                    placeholder="e.g. Biometric Face & Fingerprint Scanner"
-                    value={formData.name}
-                    onChange={(e) => handleInputChange('name', e.target.value)}
-                    className={formErrors.name ? 'border-destructive' : ''}
-                  />
-                  {formErrors.name && (
-                    <p className="text-[11px] text-destructive flex items-center gap-1 mt-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {formErrors.name}
-                    </p>
-                  )}
-                </div>
+      {/* Stock Adjustment Modal */}
+      <StockAdjustDialog
+        open={isAdjustOpen}
+        onOpenChange={setIsAdjustOpen}
+        product={selectedProduct}
+        warehouses={warehouses}
+        onSubmit={handleAdjustSubmit}
+        isLoading={adjustStockMutation.isPending}
+      />
 
-                <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="prod-sku" className="text-xs font-medium">
-                      SKU / Item Code <span className="text-destructive">*</span>
-                    </Label>
-                    <button
-                      type="button"
-                      onClick={handleGenerateSku}
-                      className="text-[11px] text-primary hover:underline flex items-center gap-1 cursor-pointer"
-                    >
-                      <Sparkles className="h-3 w-3" />
-                      Generate
-                    </button>
-                  </div>
-                  <Input
-                    id="prod-sku"
-                    placeholder="e.g. BIO-SCAN-01"
-                    value={formData.sku}
-                    onChange={(e) => handleInputChange('sku', e.target.value.toUpperCase())}
-                    className={`font-mono ${formErrors.sku ? 'border-destructive' : ''}`}
-                  />
-                  {formErrors.sku && (
-                    <p className="text-[11px] text-destructive flex items-center gap-1 mt-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {formErrors.sku}
-                    </p>
-                  )}
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="prod-barcode" className="text-xs font-medium">
-                    Barcode / EAN (Optional)
-                  </Label>
-                  <Input
-                    id="prod-barcode"
-                    placeholder="e.g. 8901234567890"
-                    value={formData.barcode}
-                    onChange={(e) => handleInputChange('barcode', e.target.value)}
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium">Category</Label>
-                  <Select
-                    value={formData.categoryId}
-                    onValueChange={(val) => handleInputChange('categoryId', val)}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select Category" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="none">General / Uncategorized</SelectItem>
-                      {categories.map((cat) => (
-                        <SelectItem key={cat.id} value={cat.id}>
-                          {cat.name} ({cat.code})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label className="text-xs font-medium">
-                    Unit of Measurement (UOM) <span className="text-destructive">*</span>
-                  </Label>
-                  <Select
-                    value={formData.uomId}
-                    onValueChange={(val) => handleInputChange('uomId', val)}
-                  >
-                    <SelectTrigger className={`w-full ${formErrors.uomId ? 'border-destructive' : ''}`}>
-                      <SelectValue placeholder="Select UOM" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {uoms.map((uom) => (
-                        <SelectItem key={uom.id} value={uom.id}>
-                          {uom.name} ({uom.symbol})
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {formErrors.uomId && (
-                    <p className="text-[11px] text-destructive flex items-center gap-1 mt-1">
-                      <AlertCircle className="h-3 w-3" />
-                      {formErrors.uomId}
-                    </p>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* Section 2: Pricing & GST */}
-            <div className="space-y-3.5 pt-2 border-t border-border/40">
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <IndianRupee className="h-3.5 w-3.5" />
-                Pricing & Valuation
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="space-y-1.5">
-                  <Label htmlFor="cost-price" className="text-xs font-medium">
-                    Cost Price (₹)
-                  </Label>
-                  <Input
-                    id="cost-price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={formData.costPrice}
-                    onChange={(e) => handleInputChange('costPrice', e.target.value)}
-                    className={formErrors.costPrice ? 'border-destructive' : ''}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="selling-price" className="text-xs font-medium">
-                    Selling Price (₹)
-                  </Label>
-                  <Input
-                    id="selling-price"
-                    type="number"
-                    min="0"
-                    step="0.01"
-                    placeholder="0.00"
-                    value={formData.sellingPrice}
-                    onChange={(e) => handleInputChange('sellingPrice', e.target.value)}
-                    className={formErrors.sellingPrice ? 'border-destructive' : ''}
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="hsn-code" className="text-xs font-medium">
-                    HSN / SAC Code
-                  </Label>
-                  <Input
-                    id="hsn-code"
-                    placeholder="e.g. 8471"
-                    value={formData.hsnCode}
-                    onChange={(e) => handleInputChange('hsnCode', e.target.value)}
-                  />
-                </div>
-              </div>
-            </div>
-
-            {/* Section 3: Stock Control & Inventory Tracking */}
-            <div className="space-y-3.5 pt-2 border-t border-border/40">
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-                <Layers className="h-3.5 w-3.5" />
-                Inventory Controls
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="space-y-1.5">
-                  <Label htmlFor="reorder-level" className="text-xs font-medium">
-                    Low Stock Reorder Alert Level
-                  </Label>
-                  <Input
-                    id="reorder-level"
-                    type="number"
-                    min="0"
-                    step="1"
-                    placeholder="10"
-                    value={formData.reorderLevel}
-                    onChange={(e) => handleInputChange('reorderLevel', e.target.value)}
-                  />
-                  <p className="text-[11px] text-muted-foreground">
-                    Trigger warning when stock drops to or below this threshold.
-                  </p>
-                </div>
-
-                <div className="flex flex-col justify-center space-y-2 p-3 rounded-xl bg-muted/40 border border-border/50">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="is-stocked" className="text-xs font-medium cursor-pointer">
-                      Track Inventory Stock
-                    </Label>
-                    <Switch
-                      id="is-stocked"
-                      checked={formData.isStocked}
-                      onCheckedChange={(checked) => handleInputChange('isStocked', checked)}
-                    />
-                  </div>
-                  <p className="text-[11px] text-muted-foreground">
-                    Maintain real-time on-hand stock and warehouse movements.
-                  </p>
-                </div>
-              </div>
-
-              <div className="space-y-1.5 pt-1">
-                <Label htmlFor="prod-desc" className="text-xs font-medium">
-                  Description & Specifications (Optional)
-                </Label>
-                <textarea
-                  id="prod-desc"
-                  rows={2}
-                  placeholder="Enter specifications, manufacturer details, or usage notes..."
-                  value={formData.description}
-                  onChange={(e) => handleInputChange('description', e.target.value)}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs shadow-xs focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                />
-              </div>
-            </div>
-
-            <DialogFooter className="pt-3 border-t border-border/50 flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setIsAddOpen(false)}
-                disabled={createProductMutation.isPending}
-              >
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={createProductMutation.isPending}
-                className="gap-2 cursor-pointer"
-              >
-                {createProductMutation.isPending ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Saving Product...
-                  </>
-                ) : (
-                  <>
-                    <Plus className="h-4 w-4" />
-                    Create Product
-                  </>
-                )}
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
+      {/* View Product Specifications & Stock Sheet */}
+      <ProductDetailSheet
+        open={isViewOpen}
+        onOpenChange={setIsViewOpen}
+        product={selectedProduct}
+        productDetail={productDetail}
+        isLoading={isLoadingDetail}
+        onOpenAdjust={handleOpenAdjust}
+        onOpenEdit={handleOpenEdit}
+        onToggleDiscontinue={handleToggleDiscontinue}
+      />
     </PageShell>
   );
 }

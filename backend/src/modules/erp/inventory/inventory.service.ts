@@ -219,7 +219,16 @@ export class InventoryService {
   }
 
   async listWarehouses(companyId: string) {
-    return this.repository.listWarehouses(companyId);
+    const warehouses = await this.repository.listWarehouses(companyId);
+    if (!warehouses || warehouses.length === 0) {
+      const defaultWh = await this.repository.createWarehouse(companyId, {
+        name: 'Main Central Warehouse',
+        code: 'MWH-01',
+        isDefault: true,
+      });
+      return [defaultWh];
+    }
+    return warehouses;
   }
 
   async getWarehouseById(companyId: string, id: string) {
@@ -266,6 +275,10 @@ export class InventoryService {
     dto: StockAdjustmentDto,
     actor?: { id?: string; email?: string },
   ) {
+    if (!dto.warehouseId) {
+      const warehouses = await this.listWarehouses(companyId);
+      dto.warehouseId = warehouses[0]?.id;
+    }
     await this.getWarehouseById(companyId, dto.warehouseId);
     await this.getProductById(companyId, dto.productId);
 
