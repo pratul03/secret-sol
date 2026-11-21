@@ -4,13 +4,10 @@ import * as React from 'react';
 import { ColumnDef } from '@tanstack/react-table';
 import {
   Shield,
-  ShieldAlert,
   ShieldCheck,
   Plus,
   Key,
-  Users,
   Lock,
-  Check,
   Trash2,
   SlidersHorizontal,
   Search,
@@ -32,6 +29,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -57,8 +55,32 @@ export default function RbacPage() {
   const [isCreateModalOpen, setIsCreateModalOpen] = React.useState(false);
   const [newRoleName, setNewRoleName] = React.useState('');
   const [newRoleDesc, setNewRoleDesc] = React.useState('');
-  const [selectedRoleForPerms, setSelectedRoleForPerms] = React.useState<RoleItem | null>(null);
+  const [selectedRoleId, setSelectedRoleId] = React.useState<string | null>(null);
   const [permSearch, setPermSearch] = React.useState('');
+
+  // Active role selected for editing permissions
+  const activeRole = React.useMemo(
+    () => roles.find((r) => r.id === selectedRoleId) || null,
+    [roles, selectedRoleId],
+  );
+
+  // Optimistic local state for assigned permission IDs/keys
+  const [assignedPermIds, setAssignedPermIds] = React.useState<Set<string>>(new Set());
+
+  // Synchronize assigned permissions when activeRole changes
+  React.useEffect(() => {
+    if (activeRole) {
+      const set = new Set<string>();
+      activeRole.rolePermissions?.forEach((rp) => {
+        if (rp.permissionId) set.add(rp.permissionId);
+        if (rp.permission?.id) set.add(rp.permission.id);
+        if (rp.permission?.key) set.add(rp.permission.key);
+      });
+      setAssignedPermIds(set);
+    } else {
+      setAssignedPermIds(new Set());
+    }
+  }, [activeRole]);
 
   // Group permissions by module
   const permissionsByModule = React.useMemo(() => {
@@ -107,26 +129,53 @@ export default function RbacPage() {
     }
   };
 
-  // Toggle permission for selected role
-  const handleTogglePermission = async (role: RoleItem, perm: PermissionItem) => {
-    const existingRp = role.rolePermissions?.find(
-      (rp) => rp.permissionId === perm.id || rp.permission?.key === perm.key,
-    );
+  // Toggle permission for selected role with optimistic UI feedback
+  const handleTogglePermission = async (
+    role: RoleItem,
+    perm: PermissionItem,
+    targetChecked: boolean,
+  ) => {
+    // 1. Immediate optimistic update in UI
+    setAssignedPermIds((prev) => {
+      const next = new Set(prev);
+      if (targetChecked) {
+        next.add(perm.id);
+        next.add(perm.key);
+      } else {
+        next.delete(perm.id);
+        next.delete(perm.key);
+      }
+      return next;
+    });
 
-    if (existingRp) {
-      await removePermMutation.mutateAsync({
-        roleId: role.id,
-        permissionId: perm.id,
+    try {
+      if (targetChecked) {
+        await assignPermMutation.mutateAsync({
+          roleId: role.id,
+          permissionId: perm.id,
+        });
+      } else {
+        await removePermMutation.mutateAsync({
+          roleId: role.id,
+          permissionId: perm.id,
+        });
+      }
+      await refetchRoles();
+    } catch (err) {
+      // Revert optimistic state on error
+      setAssignedPermIds((prev) => {
+        const next = new Set(prev);
+        if (!targetChecked) {
+          next.add(perm.id);
+          next.add(perm.key);
+        } else {
+          next.delete(perm.id);
+          next.delete(perm.key);
+        }
+        return next;
       });
-    } else {
-      await assignPermMutation.mutateAsync({
-        roleId: role.id,
-        permissionId: perm.id,
-      });
+      console.error('Failed to toggle permission:', err);
     }
-
-    // Refresh updated role state
-    refetchRoles();
   };
 
   // Columns definition for Roles Table
@@ -204,7 +253,7 @@ export default function RbacPage() {
                 variant="outline"
                 size="sm"
                 className="h-7 px-2.5 text-xs font-semibold rounded-lg gap-1"
-                onClick={() => setSelectedRoleForPerms(role)}
+                onClick={() => setSelectedRoleId(role.id)}
               >
                 <SlidersHorizontal className="h-3 w-3" />
                 Permissions
@@ -479,8 +528,8 @@ export default function RbacPage() {
 
       {/* Modal / Dialog: Manage Role Permissions */}
       <Dialog
-        open={Boolean(selectedRoleForPerms)}
-        onOpenChange={(open) => !open && setSelectedRoleForPerms(null)}
+        open={Boolean(selectedRoleId)}
+        onOpenChange={(open) => !open && setSelectedRoleId(null)}
       >
         <DialogContent className="max-w-2xl max-h-[85vh] flex flex-col p-6 rounded-2xl border-border bg-card shadow-2xl">
           <DialogHeader className="pb-3 border-b border-border/50 shrink-0">
@@ -489,7 +538,7 @@ export default function RbacPage() {
                 <Shield className="h-4 w-4 text-primary" />
               </div>
               <DialogTitle className="text-base font-bold tracking-tight">
-                Privileges for {selectedRoleForPerms?.name}
+                Privileges for {activeRole?.name}
               </DialogTitle>
             </div>
             <DialogDescription className="text-xs text-muted-foreground">
@@ -499,7 +548,7 @@ export default function RbacPage() {
 
           {/* Scrollable permissions list */}
           <div className="overflow-y-auto py-3 space-y-4 flex-1 pr-1">
-            {selectedRoleForPerms?.name === 'SUPER_ADMIN' ? (
+            {activeRole?.name === 'SUPER_ADMIN' ? (
               <div className="rounded-xl border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 p-4 text-center">
                 <ShieldCheck className="h-8 w-8 text-emerald-600 dark:text-emerald-400 mx-auto mb-2" />
                 <h4 className="text-sm font-bold text-emerald-900 dark:text-emerald-200">
@@ -524,16 +573,14 @@ export default function RbacPage() {
                   <div className="divide-y divide-border/40">
                     {perms.map((perm) => {
                       const isAssigned =
-                        selectedRoleForPerms?.rolePermissions?.some(
-                          (rp) => rp.permissionId === perm.id || rp.permission?.key === perm.key,
-                        ) || false;
+                        assignedPermIds.has(perm.id) || assignedPermIds.has(perm.key);
 
                       return (
                         <div
                           key={perm.id}
-                          className="px-3 py-2 flex items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
+                          className="px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-muted/20 transition-colors"
                         >
-                          <div className="flex flex-col">
+                          <div className="flex flex-col pr-2">
                             <span className="font-mono text-xs font-semibold text-foreground">
                               {perm.key}
                             </span>
@@ -542,29 +589,26 @@ export default function RbacPage() {
                             </span>
                           </div>
 
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant={isAssigned ? 'default' : 'outline'}
-                            className={`h-7 px-2.5 text-xs font-semibold rounded-lg transition-all ${
-                              isAssigned
-                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-2xs'
-                                : 'text-muted-foreground'
-                            }`}
-                            onClick={() =>
-                              selectedRoleForPerms &&
-                              handleTogglePermission(selectedRoleForPerms, perm)
-                            }
-                            disabled={assignPermMutation.isPending || removePermMutation.isPending}
-                          >
-                            {isAssigned ? (
-                              <span className="flex items-center gap-1">
-                                <Check className="h-3 w-3" /> Enabled
-                              </span>
-                            ) : (
-                              'Grant'
-                            )}
-                          </Button>
+                          <div className="flex items-center gap-2.5 shrink-0">
+                            <span
+                              className={`text-[11px] font-semibold select-none transition-colors ${
+                                isAssigned
+                                  ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                                  : 'text-muted-foreground/70'
+                              }`}
+                            >
+                              {isAssigned ? 'Enabled' : 'Disabled'}
+                            </span>
+                            <Switch
+                              checked={isAssigned}
+                              onCheckedChange={(checked) =>
+                                activeRole && handleTogglePermission(activeRole, perm, checked)
+                              }
+                              disabled={
+                                assignPermMutation.isPending || removePermMutation.isPending
+                              }
+                            />
+                          </div>
                         </div>
                       );
                     })}
@@ -579,7 +623,7 @@ export default function RbacPage() {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setSelectedRoleForPerms(null)}
+              onClick={() => setSelectedRoleId(null)}
               className="h-8 px-4 rounded-lg text-xs"
             >
               Done

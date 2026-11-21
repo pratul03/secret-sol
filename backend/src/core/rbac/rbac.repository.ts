@@ -107,12 +107,20 @@ export class RbacRepository extends BaseRepository {
     dataScope?: string;
     createdBy?: string;
   }) {
+    let permId = data.permissionId;
+    if (permId.includes('.')) {
+      const p = await this.prisma.permission.findFirst({
+        where: { companyId: data.companyId, key: permId, deletedAt: null },
+      });
+      if (p) permId = p.id;
+    }
+
     return this.prisma.rolePermission.upsert({
       where: {
         companyId_roleId_permissionId: {
           companyId: data.companyId,
           roleId: data.roleId,
-          permissionId: data.permissionId,
+          permissionId: permId,
         },
       },
       update: {
@@ -122,19 +130,23 @@ export class RbacRepository extends BaseRepository {
       create: {
         companyId: data.companyId,
         roleId: data.roleId,
-        permissionId: data.permissionId,
+        permissionId: permId,
         dataScope: data.dataScope ?? 'COMPANY',
         createdBy: data.createdBy,
       },
     });
   }
 
-  async removePermissionFromRole(companyId: string, roleId: string, permissionId: string) {
+  async removePermissionFromRole(companyId: string, roleId: string, permissionIdOrKey: string) {
     return this.prisma.rolePermission.deleteMany({
       where: {
         companyId,
         roleId,
-        permissionId,
+        OR: [
+          { permissionId: permissionIdOrKey },
+          { permission: { key: permissionIdOrKey } },
+          { id: permissionIdOrKey },
+        ],
       },
     });
   }
