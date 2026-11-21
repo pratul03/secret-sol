@@ -427,57 +427,57 @@ export default function RbacPage() {
         </Button>
       }
     >
-      {/* Metric Cards Banner */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="rounded-xl border border-border/80 bg-card p-4 flex items-center justify-between shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="space-y-0.5">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+      {/* Compact KPI Stats Bar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div className="rounded-lg border border-border/70 bg-card/60 px-3 py-2 flex items-center justify-between shadow-2xs">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
               Total Roles
             </p>
-            <h4 className="text-2xl font-bold tracking-tight text-foreground">{roles.length}</h4>
+            <p className="text-sm font-bold text-foreground leading-tight mt-0.5">{roles.length}</p>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary shrink-0 border border-primary/20">
-            <ShieldCheck className="h-5 w-5" />
+          <div className="h-7 w-7 rounded-md bg-primary/10 flex items-center justify-center text-primary shrink-0 border border-primary/20">
+            <ShieldCheck className="h-3.5 w-3.5" />
           </div>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 flex items-center justify-between shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="space-y-0.5">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="rounded-lg border border-border/70 bg-card/60 px-3 py-2 flex items-center justify-between shadow-2xs">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
               System Roles
             </p>
-            <h4 className="text-2xl font-bold tracking-tight text-foreground">
+            <p className="text-sm font-bold text-foreground leading-tight mt-0.5">
               {roles.filter((r) => r.isSystem).length}
-            </h4>
+            </p>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 border border-blue-500/20">
-            <Lock className="h-5 w-5" />
+          <div className="h-7 w-7 rounded-md bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 shrink-0 border border-blue-500/20">
+            <Lock className="h-3.5 w-3.5" />
           </div>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 flex items-center justify-between shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="space-y-0.5">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="rounded-lg border border-border/70 bg-card/60 px-3 py-2 flex items-center justify-between shadow-2xs">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
               Defined Permissions
             </p>
-            <h4 className="text-2xl font-bold tracking-tight text-foreground">{permissions.length}</h4>
+            <p className="text-sm font-bold text-foreground leading-tight mt-0.5">{permissions.length}</p>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 border border-amber-500/20">
-            <Key className="h-5 w-5" />
+          <div className="h-7 w-7 rounded-md bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0 border border-amber-500/20">
+            <Key className="h-3.5 w-3.5" />
           </div>
         </div>
 
-        <div className="rounded-xl border border-border/80 bg-card p-4 flex items-center justify-between shadow-2xs hover:shadow-xs transition-shadow">
-          <div className="space-y-0.5">
-            <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+        <div className="rounded-lg border border-border/70 bg-card/60 px-3 py-2 flex items-center justify-between shadow-2xs">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground truncate">
               Security Model
             </p>
-            <h4 className="text-2xl font-bold tracking-tight text-emerald-600 dark:text-emerald-400">
+            <p className="text-sm font-bold text-emerald-600 dark:text-emerald-400 leading-tight mt-0.5">
               Strict RBAC
-            </h4>
+            </p>
           </div>
-          <div className="h-10 w-10 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 border border-emerald-500/20">
-            <Sparkles className="h-5 w-5" />
+          <div className="h-7 w-7 rounded-md bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 shrink-0 border border-emerald-500/20">
+            <Sparkles className="h-3.5 w-3.5" />
           </div>
         </div>
       </div>
@@ -486,22 +486,22 @@ export default function RbacPage() {
       <Tabs
         value={activeTab}
         onValueChange={(val) => setActiveTab(val as 'roles' | 'matrix')}
-        className="w-full space-y-4"
+        className="w-full space-y-3"
       >
-        <div className="border-b border-border/80">
-          <TabsList className="h-auto p-0 bg-transparent border-0 rounded-none gap-6 flex">
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <TabsList className="h-9 p-1 bg-muted/80 dark:bg-muted/50 rounded-lg border border-border/60 inline-flex items-center gap-1 shadow-2xs">
             <TabsTrigger
               value="roles"
-              className="relative pb-3 pt-1 px-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground text-muted-foreground text-xs sm:text-sm font-semibold transition-all hover:text-foreground flex items-center gap-2.5 bg-transparent shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
             >
-              <Shield className="h-4 w-4" />
+              <Shield className="h-3.5 w-3.5 text-primary shrink-0" />
               <span>Enterprise Roles</span>
               <span
                 className={cn(
-                  'px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors',
+                  'px-1.5 py-0.5 rounded-full text-[10px] font-bold transition-colors leading-none',
                   activeTab === 'roles'
                     ? 'bg-primary/15 text-primary'
-                    : 'bg-muted text-muted-foreground',
+                    : 'bg-muted-foreground/15 text-muted-foreground',
                 )}
               >
                 {roles.length}
@@ -510,26 +510,31 @@ export default function RbacPage() {
 
             <TabsTrigger
               value="matrix"
-              className="relative pb-3 pt-1 px-1 rounded-none border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-foreground text-muted-foreground text-xs sm:text-sm font-semibold transition-all hover:text-foreground flex items-center gap-2.5 bg-transparent shadow-none data-[state=active]:bg-transparent data-[state=active]:shadow-none cursor-pointer"
+              className="flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-semibold text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-xs hover:text-foreground"
             >
-              <Key className="h-4 w-4" />
+              <Key className="h-3.5 w-3.5 text-amber-500 shrink-0" />
               <span>Permissions Directory</span>
               <span
                 className={cn(
-                  'px-2 py-0.5 rounded-full text-[11px] font-bold transition-colors',
+                  'px-1.5 py-0.5 rounded-full text-[10px] font-bold transition-colors leading-none',
                   activeTab === 'matrix'
-                    ? 'bg-primary/15 text-primary'
-                    : 'bg-muted text-muted-foreground',
+                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                    : 'bg-muted-foreground/15 text-muted-foreground',
                 )}
               >
                 {permissions.length}
               </span>
             </TabsTrigger>
           </TabsList>
+
+          <div className="hidden sm:flex items-center gap-2 text-xs text-muted-foreground font-medium">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Active Policy: <strong className="text-foreground">Enforced</strong></span>
+          </div>
         </div>
 
         {/* Tab 1: Roles Table */}
-        <TabsContent value="roles" className="mt-0 space-y-4">
+        <TabsContent value="roles" className="mt-0 space-y-3">
           <DynamicModularTable
             columns={columns}
             data={filteredRoles}
