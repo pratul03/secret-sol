@@ -1,0 +1,29 @@
+diff --git a/package.json b/package.json
+index 257553d4d7704f1cf172c6ae0cf55a17bcf89cd1..48b528b4a9dd2f9f540a2a18d056028ea8b4192f 100644
+--- a/package.json
++++ b/package.json
+@@ -42,15 +42,21 @@
+   "exports": {
+     ".": {
+       "types": "./dist/index.d.ts",
+-      "import": "./dist/index.js"
++      "import": "./dist/index.js",
++      "require": "./dist/index.js",
++      "default": "./dist/index.js"
+     },
+     "./fields": {
+       "types": "./dist/fields.d.ts",
+-      "import": "./dist/fields.js"
++      "import": "./dist/fields.js",
++      "require": "./dist/fields.js",
++      "default": "./dist/fields.js"
+     },
+     "./extended": {
+       "types": "./dist/extended.d.ts",
+-      "import": "./dist/extended.js"
++      "import": "./dist/extended.js",
++      "require": "./dist/extended.js",
++      "default": "./dist/extended.js"
+     }
+   },
+   "sideEffects": false,

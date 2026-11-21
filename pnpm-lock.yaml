@@ -4,6 +4,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  zgod-schema@1.0.1: 077e9f79a39e648f2e72cc400e2d0c57ea73ee1f17d831d738dc79bf97cd8842
+
 importers:
 
   .:
@@ -142,7 +145,7 @@ importers:
         version: 1.2.1
       zgod-schema:
         specifier: ^1.0.1
-        version: 1.0.1
+        version: 1.0.1(patch_hash=077e9f79a39e648f2e72cc400e2d0c57ea73ee1f17d831d738dc79bf97cd8842)
     devDependencies:
       '@jest/globals':
         specifier: ^29.7.0
@@ -323,7 +326,7 @@ importers:
         version: 1.1.2(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
       zgod-schema:
         specifier: ^1.0.1
-        version: 1.0.1
+        version: 1.0.1(patch_hash=077e9f79a39e648f2e72cc400e2d0c57ea73ee1f17d831d738dc79bf97cd8842)
       zustand:
         specifier: ^5.1.0
         version: 5.1.0(@types/react@19.3.0)(react@19.3.0)
@@ -13458,7 +13461,7 @@ snapshots:
       grammex: 3.1.13
       graphmatch: 1.1.1
 
-  zgod-schema@1.0.1: {}
+  zgod-schema@1.0.1(patch_hash=077e9f79a39e648f2e72cc400e2d0c57ea73ee1f17d831d738dc79bf97cd8842): {}
 
   zod-validation-error@4.0.2(zod@4.6.7):
     dependencies:
