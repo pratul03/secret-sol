@@ -38,7 +38,16 @@ export class InventoryService {
   }
 
   async listUoms(companyId: string) {
-    return this.repository.listUoms(companyId);
+    const uoms = await this.repository.listUoms(companyId);
+    if (!uoms || uoms.length === 0) {
+      const defaultUom = await this.repository.createUom(companyId, {
+        name: 'Pieces',
+        symbol: 'PCS',
+        isDefault: true,
+      });
+      return [defaultUom];
+    }
+    return uoms;
   }
 
   // --- Categories ---
@@ -53,7 +62,16 @@ export class InventoryService {
   }
 
   async listCategories(companyId: string) {
-    return this.repository.listCategories(companyId);
+    const cats = await this.repository.listCategories(companyId);
+    if (!cats || cats.length === 0) {
+      const defaultCat = await this.repository.createCategory(companyId, {
+        name: 'General',
+        code: 'GEN',
+        description: 'Default Product Category',
+      });
+      return [defaultCat];
+    }
+    return cats;
   }
 
   async updateCategory(companyId: string, id: string, dto: UpdateCategoryDto) {
@@ -75,15 +93,26 @@ export class InventoryService {
       throw new ConflictException(`Product with SKU "${dto.sku}" already exists`);
     }
 
-    const uom = await this.repository.findUomById(companyId, dto.uomId);
+    let uom = dto.uomId ? await this.repository.findUomById(companyId, dto.uomId) : null;
     if (!uom) {
-      throw new BadRequestException(`Unit of Measurement with ID "${dto.uomId}" not found`);
+      const existingUoms = await this.repository.listUoms(companyId);
+      if (existingUoms.length > 0) {
+        uom = existingUoms.find((u) => u.isDefault) || existingUoms[0];
+        dto.uomId = uom.id;
+      } else {
+        uom = await this.repository.createUom(companyId, {
+          name: 'Pieces',
+          symbol: 'PCS',
+          isDefault: true,
+        });
+        dto.uomId = uom.id;
+      }
     }
 
     if (dto.categoryId) {
       const cat = await this.repository.findCategoryById(companyId, dto.categoryId);
       if (!cat) {
-        throw new BadRequestException(`Category with ID "${dto.categoryId}" not found`);
+        dto.categoryId = undefined;
       }
     }
 
