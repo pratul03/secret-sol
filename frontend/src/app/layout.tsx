@@ -1,22 +1,27 @@
 import type { Metadata } from 'next';
-import { Geist, Geist_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans, Roboto_Mono, Lora } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/layout/Providers';
 
-const geistSans = Geist({
+const fontSans = Plus_Jakarta_Sans({
   variable: '--font-sans',
   subsets: ['latin'],
 });
 
-const geistMono = Geist_Mono({
+const fontMono = Roboto_Mono({
   variable: '--font-mono',
+  subsets: ['latin'],
+});
+
+const fontSerif = Lora({
+  variable: '--font-serif',
   subsets: ['latin'],
 });
 
 export const metadata: Metadata = {
   title: 'BizCore ERP — Enterprise Resource & Operations Platform',
   description:
-    'All-in-one multi-tenant ERP, CRM, and HRMS for modern enterprises.',
+    'All-in-one standalone ERP, CRM, and HRMS for modern enterprises.',
 };
 
 export default function RootLayout({
@@ -27,10 +32,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${fontSans.variable} ${fontMono.variable} ${fontSerif.variable} h-full antialiased`}
       suppressHydrationWarning
     >
-      <body className="min-h-full flex flex-col bg-background text-foreground">
+      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>
