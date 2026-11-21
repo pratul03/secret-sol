@@ -25,9 +25,12 @@ export function useCurrentUser() {
         return res.data;
       } catch (err) {
         logout();
-        throw err;
+        return null;
       }
     },
+    enabled:
+      typeof window !== 'undefined' &&
+      !window.location.pathname.startsWith('/login'),
     retry: false,
     staleTime: 5 * 60 * 1000,
   });

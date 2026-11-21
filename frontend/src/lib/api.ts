@@ -55,6 +55,7 @@ api.interceptors.response.use(
       originalRequest &&
       !originalRequest._retry &&
       !originalRequest.url?.includes('/auth/login') &&
+      !originalRequest.url?.includes('/auth/me') &&
       !originalRequest.url?.includes('/auth/refresh')
     ) {
       if (isRefreshing) {
@@ -79,7 +80,10 @@ api.interceptors.response.use(
       } catch (refreshError) {
         processQueue(refreshError as Error);
         useAuthStore.getState().logout();
-        if (typeof window !== 'undefined') {
+        if (
+          typeof window !== 'undefined' &&
+          window.location.pathname !== '/login'
+        ) {
           // eslint-disable-next-line @next/next/no-location-assign-relative-destination
           window.location.href = '/login';
         }
