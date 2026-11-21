@@ -47,6 +47,7 @@ export interface DynamicModularTableProps<TData> {
   data: TData[];
   totalCount?: number;
   isLoading?: boolean;
+  isFetching?: boolean;
   page?: number;
   pageSize?: number;
   onPageChange?: (page: number) => void;
@@ -68,6 +69,7 @@ export function DynamicModularTable<TData>({
   data,
   totalCount = 0,
   isLoading = false,
+  isFetching = false,
   page = 1,
   pageSize = 10,
   onPageChange,
@@ -85,6 +87,19 @@ export function DynamicModularTable<TData>({
 }: DynamicModularTableProps<TData>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [searchInput, setSearchInput] = React.useState(search);
+  const [internalRefreshing, setInternalRefreshing] = React.useState(false);
+
+  const handleRefreshClick = async () => {
+    if (!onRefresh) return;
+    setInternalRefreshing(true);
+    try {
+      await Promise.resolve(onRefresh());
+    } finally {
+      setTimeout(() => setInternalRefreshing(false), 600);
+    }
+  };
+
+  const isSpinning = isLoading || isFetching || internalRefreshing;
 
   // Debounce search input
   React.useEffect(() => {
@@ -158,12 +173,12 @@ export function DynamicModularTable<TData>({
                   variant="ghost"
                   size="icon"
                   className="h-7.5 w-7.5 rounded-lg text-muted-foreground hover:text-foreground"
-                  onClick={onRefresh}
-                  disabled={isLoading}
+                  onClick={handleRefreshClick}
+                  disabled={isSpinning}
                   title="Refresh Table Data"
                 >
                   <RefreshCw
-                    className={cn('h-3.5 w-3.5', isLoading && 'animate-spin text-primary')}
+                    className={cn('h-3.5 w-3.5 transition-transform', isSpinning && 'animate-spin text-primary')}
                   />
                 </Button>
               )}

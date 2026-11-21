@@ -68,9 +68,11 @@ export interface DynamicModularFormProps {
   className?: string;
 }
 
+const EMPTY_INITIAL_VALUES: Record<string, unknown> = {};
+
 export function DynamicModularForm({
   sections,
-  initialValues = {},
+  initialValues = EMPTY_INITIAL_VALUES,
   onSubmit,
   onCancel,
   isLoading = false,
@@ -79,13 +81,15 @@ export function DynamicModularForm({
   isReadOnly = false,
   className,
 }: DynamicModularFormProps) {
-  const [values, setValues] = React.useState<Record<string, unknown>>(initialValues);
-  const [prevInitialValues, setPrevInitialValues] = React.useState(initialValues);
+  const [values, setValues] = React.useState<Record<string, unknown>>(() => initialValues || {});
+  const prevInitialValuesRef = React.useRef(initialValues);
 
-  if (prevInitialValues !== initialValues) {
-    setPrevInitialValues(initialValues);
-    setValues(initialValues);
-  }
+  React.useEffect(() => {
+    if (initialValues && initialValues !== prevInitialValuesRef.current) {
+      prevInitialValuesRef.current = initialValues;
+      setValues(initialValues);
+    }
+  }, [initialValues]);
 
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [touched, setTouched] = React.useState<Record<string, boolean>>({});

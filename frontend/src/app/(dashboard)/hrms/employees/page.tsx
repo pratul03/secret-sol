@@ -28,13 +28,36 @@ interface EmployeeData {
   joiningDate?: string;
 }
 
+const EMPLOYEE_FORM_FIELDS: FormFieldDef[] = [
+  { name: 'firstName', label: 'First Name', type: 'text', placeholder: 'e.g. Rahul', required: true },
+  { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'e.g. Verma', required: true },
+  { name: 'email', label: 'Work Email', type: 'email', placeholder: 'rahul@bizcore.io', required: true },
+  { name: 'phone', label: 'Contact Phone', type: 'phone', placeholder: '+91 98765 43210' },
+  {
+    name: 'gender',
+    label: 'Gender',
+    type: 'select',
+    options: [
+      { label: 'Male', value: 'MALE' },
+      { label: 'Female', value: 'FEMALE' },
+      { label: 'Other', value: 'OTHER' },
+    ],
+  },
+  { name: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
+  { name: 'joiningDate', label: 'Joining Date', type: 'date' },
+];
+
+const EMPLOYEE_FORM_SECTIONS = [
+  { id: 'empInfo', title: 'Employee Details', fields: EMPLOYEE_FORM_FIELDS },
+];
+
 export default function EmployeesPage() {
   const [page, setPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [search, setSearch] = React.useState('');
   const [isAddOpen, setIsAddOpen] = React.useState(false);
 
-  const { data, isLoading, refetch } = useEmployees({
+  const { data, isLoading, isFetching, refetch } = useEmployees({
     page,
     limit: pageSize,
     search: search || undefined,
@@ -115,25 +138,6 @@ export default function EmployeesPage() {
     [],
   );
 
-  const formFields: FormFieldDef[] = [
-    { name: 'firstName', label: 'First Name', type: 'text', placeholder: 'e.g. Rahul', required: true },
-    { name: 'lastName', label: 'Last Name', type: 'text', placeholder: 'e.g. Verma', required: true },
-    { name: 'email', label: 'Work Email', type: 'email', placeholder: 'rahul@bizcore.io', required: true },
-    { name: 'phone', label: 'Contact Phone', type: 'phone', placeholder: '+91 98765 43210' },
-    {
-      name: 'gender',
-      label: 'Gender',
-      type: 'select',
-      options: [
-        { label: 'Male', value: 'MALE' },
-        { label: 'Female', value: 'FEMALE' },
-        { label: 'Other', value: 'OTHER' },
-      ],
-    },
-    { name: 'dateOfBirth', label: 'Date of Birth', type: 'date' },
-    { name: 'joiningDate', label: 'Joining Date', type: 'date' },
-  ];
-
   const handleCreate = async (values: Record<string, unknown>) => {
     await createMutation.mutateAsync({
       ...values,
@@ -167,6 +171,7 @@ export default function EmployeesPage() {
         data={employeesList}
         totalCount={totalCount}
         isLoading={isLoading}
+        isFetching={isFetching}
         page={page}
         pageSize={pageSize}
         onPageChange={setPage}
@@ -187,7 +192,7 @@ export default function EmployeesPage() {
             </DialogDescription>
           </DialogHeader>
           <DynamicModularForm
-            sections={[{ id: 'empInfo', title: 'Employee Details', fields: formFields }]}
+            sections={EMPLOYEE_FORM_SECTIONS}
             onSubmit={handleCreate}
             submitLabel="Save Employee"
             isLoading={createMutation.isPending}

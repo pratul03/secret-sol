@@ -22,7 +22,7 @@ export default function LeadsPage() {
   const [search, setSearch] = React.useState('');
   const [isAddOpen, setIsAddOpen] = React.useState(false);
 
-  const { data, isLoading, refetch } = useLeads({
+  const { data, isLoading, isFetching, refetch } = useLeads({
     page,
     limit: pageSize,
     search: search || undefined,
@@ -146,6 +146,7 @@ export default function LeadsPage() {
         data={leadsList}
         totalCount={totalCount}
         isLoading={isLoading}
+        isFetching={isFetching}
         page={page}
         pageSize={pageSize}
         onPageChange={setPage}
