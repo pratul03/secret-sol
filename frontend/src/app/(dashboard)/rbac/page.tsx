@@ -492,20 +492,20 @@ export default function RbacPage() {
           <TabsList className="h-8.5 p-1 bg-muted/60 dark:bg-muted/40 rounded-lg border border-border/50 inline-flex items-center gap-1 shadow-2xs">
             <TabsTrigger
               value="roles"
-              className="flex items-center gap-1.5 h-6.5 px-3 rounded-md text-xs font-medium text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:border data-[state=active]:border-border/40 hover:text-foreground"
+              className="flex items-center gap-1.5 h-6.5 px-3 rounded-md text-xs font-medium text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground data-[state=active]:shadow-2xs data-[state=active]:border data-[state=active]:border-border/60 hover:text-foreground"
             >
               <Shield className="h-3.5 w-3.5 shrink-0" />
               <span>Enterprise Roles</span>
-              <span className="text-[11px] text-muted-foreground/80 font-normal">({roles.length})</span>
+              <span className="text-[11px] font-semibold opacity-80">({roles.length})</span>
             </TabsTrigger>
 
             <TabsTrigger
               value="matrix"
-              className="flex items-center gap-1.5 h-6.5 px-3 rounded-md text-xs font-medium text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-2xs data-[state=active]:border data-[state=active]:border-border/40 hover:text-foreground"
+              className="flex items-center gap-1.5 h-6.5 px-3 rounded-md text-xs font-medium text-muted-foreground transition-all outline-none focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 cursor-pointer data-[state=active]:bg-secondary data-[state=active]:text-secondary-foreground data-[state=active]:shadow-2xs data-[state=active]:border data-[state=active]:border-border/60 hover:text-foreground"
             >
               <Key className="h-3.5 w-3.5 shrink-0" />
               <span>Permissions Directory</span>
-              <span className="text-[11px] text-muted-foreground/80 font-normal">({permissions.length})</span>
+              <span className="text-[11px] font-semibold opacity-80">({permissions.length})</span>
             </TabsTrigger>
           </TabsList>
         </div>
