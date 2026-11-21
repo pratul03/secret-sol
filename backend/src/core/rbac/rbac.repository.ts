@@ -169,4 +169,11 @@ export class RbacRepository extends BaseRepository {
       },
     });
   }
+
+  async getAllPermissions(companyId: string) {
+    return this.prisma.permission.findMany({
+      where: { companyId, deletedAt: null },
+      orderBy: [{ module: 'asc' }, { resource: 'asc' }, { action: 'asc' }],
+    });
+  }
 }

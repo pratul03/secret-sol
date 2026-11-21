@@ -153,4 +153,8 @@ export class RbacService {
     await this.invalidateCache(userId, companyId);
     return res;
   }
+
+  async getAllPermissions(companyId: string) {
+    return this.rbacRepo.getAllPermissions(companyId);
+  }
 }

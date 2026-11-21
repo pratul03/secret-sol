@@ -31,6 +31,13 @@ export class RbacController {
     return this.rbacService.getRoles(companyId);
   }
 
+  @Get('permissions')
+  @ApiOperation({ summary: 'List all system permissions' })
+  @RequirePermission('core.roles.read')
+  async getPermissions(@CompanyId() companyId: string) {
+    return this.rbacService.getAllPermissions(companyId);
+  }
+
   @Get('roles/:id')
   @ApiOperation({ summary: 'Get role details by ID' })
   @RequirePermission('core.roles.read')

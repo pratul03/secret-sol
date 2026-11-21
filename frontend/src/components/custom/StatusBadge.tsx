@@ -75,16 +75,30 @@ const STATUS_THEME_MAP: Record<string, BadgeTheme> = {
   CONFIRMED: "emerald",
   POSTED: "emerald",
   WON: "emerald",
+  DISBURSED: "emerald",
+  CONVERTED: "emerald",
+  RECEIVED: "emerald",
 
   PENDING: "amber",
   PARTIALLY_PAID: "amber",
   ON_HOLD: "amber",
+  ON_LEAVE: "amber",
+  HALF_DAY: "amber",
+  LATE: "amber",
+  CALCULATED: "amber",
+  SUBMITTED: "amber",
+  PLANNING: "amber",
+  EXPIRED: "amber",
 
   IN_PROGRESS: "blue",
   QUALIFIED: "blue",
+  CONTACTED: "blue",
+  IN_PRODUCTION: "blue",
+  SENT: "blue",
 
   SHIPPED: "indigo",
   IN_TRANSIT: "indigo",
+  DISPATCHED: "indigo",
 
   NEW: "sky",
 
@@ -93,6 +107,9 @@ const STATUS_THEME_MAP: Record<string, BadgeTheme> = {
   OVERDUE: "rose",
   TERMINATED: "rose",
   LOST: "rose",
+  ABSENT: "rose",
+  FAILED: "rose",
+  VOID: "rose",
 
   DRAFT: "slate",
   INACTIVE: "slate",
