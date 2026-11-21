@@ -54,9 +54,10 @@ export class RbacController {
   @RequirePermission('core.roles.create')
   async createRole(
     @CompanyId() companyId: string,
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: any,
     @Body() dto: CreateRoleDto,
   ) {
+    const userId = typeof user === 'string' ? user : user?.id || user?.userId || null;
     return this.rbacService.createRole({
       companyId,
       name: dto.name,
@@ -70,10 +71,11 @@ export class RbacController {
   @RequirePermission('core.roles.update')
   async updateRole(
     @CompanyId() companyId: string,
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: any,
     @Param('id') id: string,
     @Body() dto: UpdateRoleDto,
   ) {
+    const userId = typeof user === 'string' ? user : user?.id || user?.userId || null;
     return this.rbacService.updateRole(id, companyId, {
       ...dto,
       updatedBy: userId,
@@ -85,9 +87,10 @@ export class RbacController {
   @RequirePermission('core.roles.delete')
   async deleteRole(
     @CompanyId() companyId: string,
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: any,
     @Param('id') id: string,
   ) {
+    const userId = typeof user === 'string' ? user : user?.id || user?.userId || null;
     await this.rbacService.deleteRole(id, companyId, userId);
     return { success: true, message: 'Role deleted' };
   }
@@ -97,10 +100,11 @@ export class RbacController {
   @RequirePermission('core.roles.update')
   async assignPermission(
     @CompanyId() companyId: string,
-    @CurrentUser('id') userId: string,
+    @CurrentUser() user: any,
     @Param('id') roleId: string,
     @Body() dto: AssignPermissionDto,
   ) {
+    const userId = typeof user === 'string' ? user : user?.id || user?.userId || null;
     return this.rbacService.assignPermission({
       companyId,
       roleId,
@@ -127,10 +131,11 @@ export class RbacController {
   @RequirePermission('core.users.update')
   async assignRoleToUser(
     @CompanyId() companyId: string,
-    @CurrentUser('id') currentUserId: string,
+    @CurrentUser() user: any,
     @Param('userId') targetUserId: string,
     @Body() dto: AssignRoleUserDto,
   ) {
+    const currentUserId = typeof user === 'string' ? user : user?.id || user?.userId || null;
     await this.rbacService.assignRoleToUser(companyId, targetUserId, dto.roleId, currentUserId);
     return { success: true, message: 'Role assigned to user' };
   }

@@ -105,7 +105,7 @@ export class RbacRepository extends BaseRepository {
     roleId: string;
     permissionId: string;
     dataScope?: string;
-    createdBy?: string;
+    createdBy?: any;
   }) {
     let permId = data.permissionId;
     if (permId.includes('.')) {
@@ -114,6 +114,13 @@ export class RbacRepository extends BaseRepository {
       });
       if (p) permId = p.id;
     }
+
+    const createdBy =
+      typeof data.createdBy === 'object' && data.createdBy !== null
+        ? data.createdBy.id || data.createdBy.userId || null
+        : typeof data.createdBy === 'string'
+          ? data.createdBy
+          : null;
 
     return this.prisma.rolePermission.upsert({
       where: {
@@ -132,7 +139,7 @@ export class RbacRepository extends BaseRepository {
         roleId: data.roleId,
         permissionId: permId,
         dataScope: data.dataScope ?? 'COMPANY',
-        createdBy: data.createdBy,
+        createdBy,
       },
     });
   }
