@@ -122,38 +122,58 @@ export function Sidebar() {
         )}
       >
         {/* Brand Header */}
-        <div className="flex h-16 items-center justify-between px-3 border-b border-border">
-          {!sidebarCollapsed ? (
-            <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
-              <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-xs">
-                <Building2 className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col">
-                <span className="font-bold text-sm tracking-tight text-foreground">
-                  {company?.name || 'BizCore ERP'}
-                </span>
-                <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                  Enterprise Platform
-                </span>
-              </div>
-            </Link>
-          ) : (
-            <Link href="/dashboard" className="mx-auto">
-              <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-xs">
-                <Building2 className="h-5 w-5" />
-              </div>
-            </Link>
+        <div
+          className={cn(
+            'flex h-16 items-center px-3 border-b border-border',
+            sidebarCollapsed ? 'justify-center relative' : 'justify-between'
           )}
+        >
+          {!sidebarCollapsed ? (
+            <>
+              <Link href="/dashboard" className="flex items-center gap-2.5 px-2 truncate">
+                <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-xs shrink-0">
+                  <Building2 className="h-5 w-5" />
+                </div>
+                <div className="flex flex-col truncate">
+                  <span className="font-bold text-sm tracking-tight text-foreground truncate">
+                    {company?.name || 'BizCore ERP'}
+                  </span>
+                  <span className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
+                    Enterprise Platform
+                  </span>
+                </div>
+              </Link>
 
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleSidebar}
-            className={cn('h-7 w-7 text-muted-foreground', sidebarCollapsed && 'hidden')}
-            title={sidebarCollapsed ? 'Expand Sidebar' : 'Collapse Sidebar'}
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleSidebar}
+                className="h-7 w-7 text-muted-foreground hover:text-foreground shrink-0"
+                title="Collapse Sidebar (Ctrl+B)"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </Button>
+            </>
+          ) : (
+            <div className="flex items-center justify-center w-full relative">
+              <Link href="/dashboard" title="Dashboard">
+                <div className="h-9 w-9 rounded-lg bg-primary flex items-center justify-center text-primary-foreground font-bold shadow-xs hover:scale-105 transition-transform">
+                  <Building2 className="h-5 w-5" />
+                </div>
+              </Link>
+
+              {/* Floating Expand Button on right border */}
+              <Button
+                variant="outline"
+                size="icon"
+                onClick={toggleSidebar}
+                className="absolute -right-5 top-1/2 -translate-y-1/2 h-6 w-6 rounded-full border border-border bg-background shadow-md hover:bg-muted text-muted-foreground hover:text-foreground z-40 transition-transform hover:scale-110"
+                title="Expand Sidebar (Ctrl+B)"
+              >
+                <ChevronRight className="h-3.5 w-3.5" />
+              </Button>
+            </div>
+          )}
         </div>
 
         {/* Navigation Sections */}

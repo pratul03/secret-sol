@@ -11,6 +11,8 @@ import {
   User as UserIcon,
   Settings,
   Building,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import {
@@ -29,9 +31,28 @@ import { NotificationBell } from '@/components/custom/NotificationBell';
 
 export function Navbar() {
   const router = useRouter();
-  const { theme, toggleTheme, setCommandPaletteOpen, setMobileSidebarOpen } = useUiStore();
+  const {
+    theme,
+    toggleTheme,
+    setCommandPaletteOpen,
+    setMobileSidebarOpen,
+    sidebarCollapsed,
+    toggleSidebar,
+  } = useUiStore();
   const { user, company } = useAuthStore();
   const logoutMutation = useLogout();
+
+  // Keyboard shortcut: Cmd+B / Ctrl+B to toggle sidebar
+  React.useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        toggleSidebar();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [toggleSidebar]);
 
   const handleLogout = async () => {
     await logoutMutation.mutateAsync();
@@ -43,15 +64,32 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-20 flex h-16 w-full items-center justify-between border-b border-border bg-background/95 backdrop-blur-sm px-4 md:px-6">
-      {/* Left: Mobile Toggle & Quick Search */}
+      {/* Left: Mobile Toggle, Desktop Sidebar Toggle & Quick Search */}
       <div className="flex items-center gap-3">
+        {/* Mobile Sidebar Toggle */}
         <Button
           variant="ghost"
           size="icon"
           className="md:hidden h-9 w-9 text-muted-foreground"
           onClick={() => setMobileSidebarOpen(true)}
+          title="Open Menu"
         >
           <Menu className="h-5 w-5" />
+        </Button>
+
+        {/* Desktop Sidebar Collapse/Expand Toggle */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden md:flex h-9 w-9 text-muted-foreground hover:text-foreground shrink-0"
+          onClick={toggleSidebar}
+          title={sidebarCollapsed ? 'Expand Sidebar (Ctrl+B)' : 'Collapse Sidebar (Ctrl+B)'}
+        >
+          {sidebarCollapsed ? (
+            <PanelLeftOpen className="h-5 w-5" />
+          ) : (
+            <PanelLeftClose className="h-5 w-5" />
+          )}
         </Button>
 
         {/* Global Search Bar Button */}
