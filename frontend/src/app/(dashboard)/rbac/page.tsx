@@ -12,6 +12,35 @@ import {
   SlidersHorizontal,
   Search,
   Sparkles,
+  FileText,
+  FileSignature,
+  BadgePercent,
+  Handshake,
+  ArrowRightCircle,
+  UserPlus,
+  UserCog,
+  Users,
+  CalendarCheck,
+  Clock,
+  CalendarDays,
+  Banknote,
+  CreditCard,
+  ShoppingBag,
+  Receipt,
+  Boxes,
+  Warehouse,
+  ArrowUpDown,
+  ShoppingCart,
+  Scale,
+  BookOpen,
+  BarChart3,
+  Factory,
+  Truck,
+  Briefcase,
+  Contact,
+  Building2,
+  Activity,
+  Target,
 } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
 import { DynamicModularTable, StatusBadge } from '@/components/custom';
@@ -40,6 +69,98 @@ import {
 } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
+
+function getPermissionIcon(key: string): React.ElementType {
+  // CRM Contracts
+  if (key.includes('contracts')) {
+    return key.includes('read') ? FileText : FileSignature;
+  }
+  // CRM Deals
+  if (key.includes('deals')) {
+    return key.includes('read') ? BadgePercent : Handshake;
+  }
+  // CRM Leads
+  if (key.includes('leads')) {
+    if (key.includes('convert')) return ArrowRightCircle;
+    if (key.includes('create')) return UserPlus;
+    return Target;
+  }
+  // HRMS Employees
+  if (key.includes('employees')) {
+    if (key.includes('create')) return UserPlus;
+    if (key.includes('update')) return UserCog;
+    return Users;
+  }
+  // HRMS Attendance
+  if (key.includes('attendance')) {
+    return key.includes('create') ? CalendarCheck : Clock;
+  }
+  // HRMS Leave
+  if (key.includes('leave')) {
+    return CalendarDays;
+  }
+  // HRMS Payroll
+  if (key.includes('payroll')) {
+    return key.includes('run') ? Banknote : CreditCard;
+  }
+  // Sales Orders & Invoices
+  if (key.includes('sales.orders')) {
+    return ShoppingBag;
+  }
+  if (key.includes('sales.invoices')) {
+    return Receipt;
+  }
+  // Inventory & Stock
+  if (key.includes('inventory.products')) {
+    return Boxes;
+  }
+  if (key.includes('inventory.stock')) {
+    return key.includes('adjust') ? ArrowUpDown : Warehouse;
+  }
+  // Purchase
+  if (key.includes('purchase')) {
+    return ShoppingCart;
+  }
+  // Accounting
+  if (key.includes('accounting.journals')) {
+    return key.includes('post') ? Scale : BookOpen;
+  }
+  if (key.includes('accounting.reports')) {
+    return BarChart3;
+  }
+  // Manufacturing
+  if (key.includes('manufacturing')) {
+    return Factory;
+  }
+  // Logistics
+  if (key.includes('logistics')) {
+    return Truck;
+  }
+  // Projects
+  if (key.includes('projects')) {
+    return Briefcase;
+  }
+  // Core Roles
+  if (key.includes('core.roles')) {
+    if (key.includes('create')) return ShieldCheck;
+    if (key.includes('delete')) return Lock;
+    return Shield;
+  }
+  // Core Users
+  if (key.includes('core.users')) {
+    return key.includes('create') ? UserPlus : Contact;
+  }
+  // Core Company
+  if (key.includes('core.company')) {
+    return Building2;
+  }
+  // Core Audit
+  if (key.includes('core.audit')) {
+    return Activity;
+  }
+
+  return Key;
+}
 
 export default function RbacPage() {
   const { data: roles = [], isLoading: isLoadingRoles, refetch: refetchRoles } = useRoles();
@@ -580,6 +701,7 @@ export default function RbacPage() {
                       const isAssigned =
                         assignedPermIds.has(perm.id) || assignedPermIds.has(perm.key);
                       const isPending = pendingPermId === perm.id;
+                      const PermIcon = getPermissionIcon(perm.key);
 
                       return (
                         <div
@@ -587,7 +709,7 @@ export default function RbacPage() {
                           className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border/70 bg-card hover:border-border transition-all shadow-2xs"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            {/* Feature Icon Container matching image reference */}
+                            {/* Feature Icon Container matching semantic permission type */}
                             <div
                               className={cn(
                                 'h-10 w-10 rounded-xl flex items-center justify-center shrink-0 transition-colors shadow-2xs',
@@ -596,7 +718,7 @@ export default function RbacPage() {
                                   : 'bg-muted text-muted-foreground/60 border border-border/60',
                               )}
                             >
-                              <Plus className={cn('h-5 w-5', isAssigned ? 'text-white' : 'text-muted-foreground/70')} />
+                              <PermIcon className={cn('h-5 w-5', isAssigned ? 'text-white' : 'text-muted-foreground/70')} />
                             </div>
 
                             {/* Feature Title and Description */}
