@@ -1,107 +1,88 @@
 'use client';
 
 import * as React from 'react';
-import { ColumnDef } from '@tanstack/react-table';
-import { Clock, CheckCircle2, UserCheck } from 'lucide-react';
 import { PageShell } from '@/components/layout/PageShell';
-import { DynamicModularTable, StatusBadge } from '@/components/custom';
-import { useAttendance } from '@/queries/hrms.queries';
-import { AttendanceRecord } from '@/types/modules.types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Clock, Users, BarChart3, Settings2, PlusCircle } from 'lucide-react';
+import { MyAttendanceTab } from './components/MyAttendanceTab';
+import { OrgAttendanceTab } from './components/OrgAttendanceTab';
+import { AttendanceAnalyticsTab } from './components/AttendanceAnalyticsTab';
+import { ApplyRegularizationModal } from './components/ApplyRegularizationModal';
+import { ShiftHolidayModal } from './components/ShiftHolidayModal';
 
 export default function AttendancePage() {
-  const [page, setPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(10);
-  const [search, setSearch] = React.useState('');
-
-  const { data, isLoading, refetch } = useAttendance({
-    page,
-    limit: pageSize,
-    search: search || undefined,
-  });
-
-  const columns = React.useMemo<ColumnDef<AttendanceRecord, unknown>[]>(
-    () => [
-      {
-        accessorKey: 'date',
-        header: 'Date',
-        cell: ({ row }) => (
-          <span className="font-mono text-xs">
-            {row.original.date ? new Date(row.original.date).toLocaleDateString() : '—'}
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'employeeName',
-        header: 'Employee',
-        cell: ({ row }) => (
-          <span className="font-medium text-foreground">
-            {row.original.employeeName || (row.original as any).employee?.firstName ? `${(row.original as any).employee?.firstName} ${(row.original as any).employee?.lastName}` : 'Pooja Sharma'}
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'checkIn',
-        header: 'Check In',
-        cell: ({ row }) => (
-          <span className="text-sm font-mono text-muted-foreground">
-            {row.original.checkIn ? new Date(row.original.checkIn).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '09:30 AM'}
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'checkOut',
-        header: 'Check Out',
-        cell: ({ row }) => (
-          <span className="text-sm font-mono text-muted-foreground">
-            {row.original.checkOut ? new Date(row.original.checkOut).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '06:30 PM'}
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'workHours',
-        header: 'Hours',
-        cell: ({ row }) => (
-          <span className="text-xs font-semibold px-2 py-0.5 rounded bg-muted">
-            {row.original.workHours ?? 8.5} hrs
-          </span>
-        ),
-      },
-      {
-        accessorKey: 'status',
-        header: 'Status',
-        cell: ({ row }) => <StatusBadge status={row.original.status || 'PRESENT'} />,
-      },
-    ],
-    [],
-  );
-
-  const attendanceList = data?.data || [];
-  const totalCount = data?.total ?? attendanceList.length;
+  const [activeTab, setActiveTab] = React.useState('my-attendance');
+  const [isRegModalOpen, setIsRegModalOpen] = React.useState(false);
+  const [isShiftModalOpen, setIsShiftModalOpen] = React.useState(false);
 
   return (
     <PageShell
       title="Attendance & Shifts"
-      description="Track daily employee biometric punches, shift assignments, and total work hours."
+      description="Track live biometric check-ins, approve attendance regularizations, and monitor workforce shift compliance."
       breadcrumbs={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'HRMS', href: '/hrms/employees' },
         { label: 'Attendance' },
       ]}
+      actions={
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            className="gap-1.5"
+            onClick={() => setIsShiftModalOpen(true)}
+          >
+            <Settings2 className="h-4 w-4" />
+            Shifts & Holidays
+          </Button>
+          <Button
+            size="sm"
+            className="gap-1.5"
+            onClick={() => setIsRegModalOpen(true)}
+          >
+            <PlusCircle className="h-4 w-4" />
+            Request Regularization
+          </Button>
+        </div>
+      }
     >
-      <DynamicModularTable
-        columns={columns}
-        data={attendanceList}
-        totalCount={totalCount}
-        isLoading={isLoading}
-        page={page}
-        pageSize={pageSize}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        search={search}
-        onSearchChange={setSearch}
-        searchPlaceholder="Search attendance by employee name or date..."
-        onRefresh={() => refetch()}
-        emptyMessage="No attendance logs recorded today"
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+        <TabsList className="grid grid-cols-3 max-w-md">
+          <TabsTrigger value="my-attendance" className="gap-2">
+            <Clock className="h-4 w-4" /> My Attendance
+          </TabsTrigger>
+          <TabsTrigger value="org-attendance" className="gap-2">
+            <Users className="h-4 w-4" /> Org Attendance
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="gap-2">
+            <BarChart3 className="h-4 w-4" /> Trends & Stats
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="my-attendance">
+          <MyAttendanceTab onRequestRegularization={() => setIsRegModalOpen(true)} />
+        </TabsContent>
+
+        <TabsContent value="org-attendance">
+          <OrgAttendanceTab />
+        </TabsContent>
+
+        <TabsContent value="analytics">
+          <AttendanceAnalyticsTab />
+        </TabsContent>
+      </Tabs>
+
+      {/* Regularization Modal */}
+      <ApplyRegularizationModal
+        open={isRegModalOpen}
+        onOpenChange={setIsRegModalOpen}
+      />
+
+      {/* Shifts & Holidays Config Modal */}
+      <ShiftHolidayModal
+        open={isShiftModalOpen}
+        onOpenChange={setIsShiftModalOpen}
       />
     </PageShell>
   );
