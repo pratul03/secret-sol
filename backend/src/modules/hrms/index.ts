@@ -5,3 +5,7 @@ export * from './leave';
 export * from './payroll';
 export * from './expenses';
 export * from './shifts';
+export * from './recruitment';
+export * from './onboarding';
+export * from './performance';
+export * from './offboarding';
