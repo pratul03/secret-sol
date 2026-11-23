@@ -86,3 +86,55 @@ export class AssignSalaryStructureDto {
   @IsDateString()
   effectiveTo?: string;
 }
+
+export class UpdatePayrollGlobalConfigDto {
+  @ApiPropertyOptional({ example: 50, description: 'Basic salary percentage of CTC' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  basicPct?: number;
+
+  @ApiPropertyOptional({ example: 50, description: 'HRA percentage of Basic' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  hraPct?: number;
+
+  @ApiPropertyOptional({ example: 12, description: 'PF percentage' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  pfPct?: number;
+
+  @ApiPropertyOptional({ example: 1800, description: 'PF monthly ceiling cap' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  pfCap?: number;
+
+  @ApiPropertyOptional({ example: 0.75, description: 'ESI percentage' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  esiPct?: number;
+
+  @ApiPropertyOptional({ example: 21000, description: 'ESI gross salary eligibility threshold' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  esiThreshold?: number;
+
+  @ApiPropertyOptional({ example: 200, description: 'Professional tax per month' })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  professionalTax?: number;
+
+  @ApiPropertyOptional({ description: 'Custom allowances array' })
+  @IsOptional()
+  customAllowances?: any[];
+
+  @ApiPropertyOptional({ description: 'Custom deductions array' })
+  @IsOptional()
+  customDeductions?: any[];
+}
