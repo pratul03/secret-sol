@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   CompanyId,
@@ -13,6 +13,7 @@ import {
   CreateSalaryStructureDto,
   QueryPayrollRunDto,
   QueryPayslipDto,
+  UpdatePayrollGlobalConfigDto,
 } from './dto';
 import { PayrollService } from './payroll.service';
 
@@ -112,5 +113,24 @@ export class PayrollController {
   @RequirePermission('hrms.payroll.read')
   async getPayslipById(@CompanyId() companyId: string, @Param('id') id: string) {
     return this.payrollService.getPayslipById(companyId, id);
+  }
+
+  // --- Global Formula Config ---
+  @Get('config')
+  @ApiOperation({ summary: 'Get global payroll percentage and formula configuration' })
+  @RequirePermission('hrms.payroll.read')
+  async getGlobalConfig(@CompanyId() companyId: string) {
+    return this.payrollService.getGlobalConfig(companyId);
+  }
+
+  @Put('config')
+  @ApiOperation({ summary: 'Update global payroll percentage and formula configuration' })
+  @RequirePermission('hrms.payroll.manage')
+  async updateGlobalConfig(
+    @CompanyId() companyId: string,
+    @Body() dto: UpdatePayrollGlobalConfigDto,
+    @CurrentUser() actor: { id?: string; email?: string },
+  ) {
+    return this.payrollService.updateGlobalConfig(companyId, dto, actor);
   }
 }
