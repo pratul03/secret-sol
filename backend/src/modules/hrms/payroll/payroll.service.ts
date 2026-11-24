@@ -174,4 +174,40 @@ export class PayrollService {
     if (!payslip) throw new NotFoundException(`Payslip ${id} not found`);
     return payslip;
   }
+
+  // --- Global Formula Config ---
+  async getGlobalConfig(companyId: string) {
+    const config = await this.repository.getGlobalConfig(companyId);
+    if (!config) {
+      return {
+        companyId,
+        basicPct: 50,
+        hraPct: 50,
+        pfPct: 12,
+        pfCap: 1800,
+        esiPct: 0.75,
+        esiThreshold: 21000,
+        professionalTax: 200,
+        customAllowances: [],
+        customDeductions: [],
+      };
+    }
+    return config;
+  }
+
+  async updateGlobalConfig(companyId: string, data: any, actor?: { id?: string; email?: string }) {
+    const config = await this.repository.upsertGlobalConfig(companyId, data);
+
+    await this.auditService.log({
+      companyId,
+      actorId: actor?.id,
+      actorEmail: actor?.email,
+      action: 'payroll.global_config.updated',
+      entity: 'payroll_global_config',
+      entityId: config.id,
+      after: { basicPct: config.basicPct, hraPct: config.hraPct },
+    });
+
+    return config;
+  }
 }
