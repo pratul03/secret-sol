@@ -276,4 +276,53 @@ export class PayrollRepository extends BaseRepository {
       },
     });
   }
+
+  // --- Global Formula Config ---
+  async getGlobalConfig(companyId: string) {
+    return this.prisma.payrollGlobalConfig.findUnique({
+      where: { companyId },
+    });
+  }
+
+  async upsertGlobalConfig(companyId: string, data: any) {
+    return this.prisma.payrollGlobalConfig.upsert({
+      where: { companyId },
+      create: {
+        companyId,
+        basicPct:
+          data.basicPct !== undefined ? new Prisma.Decimal(data.basicPct) : new Prisma.Decimal(50),
+        hraPct:
+          data.hraPct !== undefined ? new Prisma.Decimal(data.hraPct) : new Prisma.Decimal(50),
+        pfPct: data.pfPct !== undefined ? new Prisma.Decimal(data.pfPct) : new Prisma.Decimal(12),
+        pfCap: data.pfCap !== undefined ? new Prisma.Decimal(data.pfCap) : new Prisma.Decimal(1800),
+        esiPct:
+          data.esiPct !== undefined ? new Prisma.Decimal(data.esiPct) : new Prisma.Decimal(0.75),
+        esiThreshold:
+          data.esiThreshold !== undefined
+            ? new Prisma.Decimal(data.esiThreshold)
+            : new Prisma.Decimal(21000),
+        professionalTax:
+          data.professionalTax !== undefined
+            ? new Prisma.Decimal(data.professionalTax)
+            : new Prisma.Decimal(200),
+        customAllowances: data.customAllowances || [],
+        customDeductions: data.customDeductions || [],
+      },
+      update: {
+        ...(data.basicPct !== undefined ? { basicPct: new Prisma.Decimal(data.basicPct) } : {}),
+        ...(data.hraPct !== undefined ? { hraPct: new Prisma.Decimal(data.hraPct) } : {}),
+        ...(data.pfPct !== undefined ? { pfPct: new Prisma.Decimal(data.pfPct) } : {}),
+        ...(data.pfCap !== undefined ? { pfCap: new Prisma.Decimal(data.pfCap) } : {}),
+        ...(data.esiPct !== undefined ? { esiPct: new Prisma.Decimal(data.esiPct) } : {}),
+        ...(data.esiThreshold !== undefined
+          ? { esiThreshold: new Prisma.Decimal(data.esiThreshold) }
+          : {}),
+        ...(data.professionalTax !== undefined
+          ? { professionalTax: new Prisma.Decimal(data.professionalTax) }
+          : {}),
+        ...(data.customAllowances !== undefined ? { customAllowances: data.customAllowances } : {}),
+        ...(data.customDeductions !== undefined ? { customDeductions: data.customDeductions } : {}),
+      },
+    });
+  }
 }
