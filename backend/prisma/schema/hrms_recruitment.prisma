@@ -1,0 +1,109 @@
+// HRMS Recruitment, ATS, Job Requisitions & Syndication Magic Links
+
+model JobRequisition {
+  id               String           @id @default(uuid())
+  companyId        String
+  jobCode          String?
+  title            String
+  department       String
+  designation      String?
+  location         String           @default("Remote")
+  workMode         String           @default("HYBRID") // ON_SITE, HYBRID, REMOTE
+  type             String           @default("Full Time") // Full Time, Part Time, Contract, Internship
+  openings         Int              @default(1)
+  experienceMin    Int              @default(0)
+  experienceMax    Int              @default(5)
+  salaryMin        Decimal?         @db.Decimal(12, 2)
+  salaryMax        Decimal?         @db.Decimal(12, 2)
+  salaryCurrency   String           @default("INR")
+  showSalary       Boolean          @default(true)
+  skills           String[]         @default([])
+  description      String?
+  responsibilities String?
+  requirements     String?
+  benefits         String?
+  deadline         DateTime?        @db.Date
+  status           String           @default("PUBLISHED") // DRAFT, PUBLISHED, ON_HOLD, CLOSED
+  createdAt        DateTime         @default(now()) @db.Timestamptz
+  updatedAt        DateTime         @updatedAt @db.Timestamptz
+  deletedAt        DateTime?        @db.Timestamptz
+
+  applications     JobApplication[]
+  magicLinks       JobMagicLink[]
+
+  @@index([companyId])
+  @@index([companyId, status])
+  @@map("job_requisitions")
+}
+
+model JobApplication {
+  id                 String               @id @default(uuid())
+  companyId          String
+  jobId              String
+  candidateName      String
+  email              String
+  phone              String?
+  currentCity        String?
+  currentCompany     String?
+  currentDesignation String?
+  experienceYears    Decimal?             @db.Decimal(4, 1)
+  currentCtc         Decimal?             @db.Decimal(12, 2)
+  expectedCtc        Decimal?             @db.Decimal(12, 2)
+  noticePeriod       String?              // Immediate, 15 Days, 30 Days, 60 Days, 90 Days
+  skills             String[]             @default([])
+  portfolioUrl       String?
+  linkedInUrl        String?
+  resumeFileName     String?
+  resumeFileSize     Int?
+  resumeUrl          String?
+  coverLetter        String?
+  consentAccepted    Boolean              @default(true)
+  stage              String               @default("APPLIED") // APPLIED, SCREENING, INTERVIEW, OFFER, HIRED, REJECTED
+  scorecardRating    Decimal?             @db.Decimal(3, 2)
+  notes              String?
+  appliedAt          DateTime             @default(now()) @db.Timestamptz
+  createdAt          DateTime             @default(now()) @db.Timestamptz
+  updatedAt          DateTime             @updatedAt @db.Timestamptz
+
+  job                JobRequisition       @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  scorecards         InterviewScorecard[]
+
+  @@index([companyId])
+  @@index([jobId])
+  @@index([companyId, stage])
+  @@map("job_applications")
+}
+
+model InterviewScorecard {
+  id              String         @id @default(uuid())
+  companyId       String
+  applicationId   String
+  interviewerId   String?
+  technicalRating Decimal        @db.Decimal(3, 2)
+  cultureRating   Decimal        @db.Decimal(3, 2)
+  recommendation  String         // STRONG_HIRE, HIRE, HOLD, REJECT
+  notes           String?
+  createdAt       DateTime       @default(now()) @db.Timestamptz
+
+  application     JobApplication @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([applicationId])
+  @@map("interview_scorecards")
+}
+
+model JobMagicLink {
+  id        String         @id @default(uuid())
+  companyId String
+  jobId     String
+  source    String         // LINKEDIN, NAUKRI, INDEED, DIRECT
+  token     String         @unique @default(uuid())
+  clicks    Int            @default(0)
+  createdAt DateTime       @default(now()) @db.Timestamptz
+
+  job       JobRequisition @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([jobId])
+  @@map("job_magic_links")
+}
