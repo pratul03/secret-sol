@@ -1,0 +1,54 @@
+// HRMS Performance Management (PMS), Review Cycles & Probation
+
+model PerformanceCycle {
+  id          String              @id @default(uuid())
+  companyId   String
+  name        String              // e.g. FY2026 Annual Performance Cycle
+  startDate   DateTime            @db.Date
+  endDate     DateTime            @db.Date
+  status      String              @default("ACTIVE") // DRAFT, ACTIVE, EVALUATION, CLOSED
+  createdAt   DateTime            @default(now()) @db.Timestamptz
+  updatedAt   DateTime            @updatedAt @db.Timestamptz
+
+  reviews     PerformanceReview[]
+
+  @@index([companyId])
+  @@index([companyId, status])
+  @@map("performance_cycles")
+}
+
+model PerformanceReview {
+  id            String           @id @default(uuid())
+  companyId     String
+  cycleId       String
+  employeeId    String
+  selfRating    Decimal?         @db.Decimal(3, 2)
+  managerRating Decimal?         @db.Decimal(3, 2)
+  finalRating   Decimal?         @db.Decimal(3, 2)
+  comments      String?
+  status        String           @default("SELF_REVIEW") // SELF_REVIEW, MANAGER_REVIEW, HR_REVIEW, COMPLETED
+  createdAt     DateTime         @default(now()) @db.Timestamptz
+  updatedAt     DateTime         @updatedAt @db.Timestamptz
+
+  cycle         PerformanceCycle @relation(fields: [cycleId], references: [id], onDelete: Cascade)
+
+  @@unique([cycleId, employeeId])
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("performance_reviews")
+}
+
+model ProbationReview {
+  id              String    @id @default(uuid())
+  companyId       String
+  employeeId      String
+  dueDate         DateTime  @db.Date
+  status          String    @default("IN_REVIEW") // IN_REVIEW, CONFIRMED, EXTENDED
+  managerComments String?
+  confirmedAt     DateTime? @db.Timestamptz
+  createdAt       DateTime  @default(now()) @db.Timestamptz
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@map("probation_reviews")
+}
