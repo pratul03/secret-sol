@@ -1,0 +1,61 @@
+// HRMS Candidate Onboarding & Verification
+
+model OnboardingCandidate {
+  id            String              @id @default(uuid())
+  companyId     String
+  applicationId String?
+  fullName      String
+  email         String
+  phone         String?
+  roleTitle     String
+  department    String
+  joiningDate   DateTime            @db.Date
+  stage         String              @default("INVITE_SENT") // INVITE_SENT, DOCS_UPLOADED, DOCS_VERIFIED, OFFER_SIGNED, CONVERTED
+  token         String              @unique @default(uuid())
+  convertedAt   DateTime?           @db.Timestamptz
+  createdAt     DateTime            @default(now()) @db.Timestamptz
+  updatedAt     DateTime            @updatedAt @db.Timestamptz
+
+  documents     CandidateDocument[]
+  offers        CandidateOffer[]
+
+  @@index([companyId])
+  @@index([companyId, stage])
+  @@map("onboarding_candidates")
+}
+
+model CandidateDocument {
+  id          String              @id @default(uuid())
+  companyId   String
+  candidateId String
+  name        String
+  type        String              // GOVT_ID, PAN, DEGREE, RELIEVING, OTHER
+  fileUrl     String?
+  status      String              @default("PENDING") // PENDING, VERIFIED, REJECTED
+  verifiedAt  DateTime?           @db.Timestamptz
+  createdAt   DateTime            @default(now()) @db.Timestamptz
+
+  candidate   OnboardingCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([candidateId])
+  @@map("candidate_documents")
+}
+
+model CandidateOffer {
+  id          String              @id @default(uuid())
+  companyId   String
+  candidateId String
+  ctc         Decimal             @db.Decimal(18, 4)
+  joiningDate DateTime            @db.Date
+  status      String              @default("SENT") // DRAFT, SENT, SIGNED, EXPIRED
+  signedAt    DateTime?           @db.Timestamptz
+  documentUrl String?
+  createdAt   DateTime            @default(now()) @db.Timestamptz
+
+  candidate   OnboardingCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([candidateId])
+  @@map("candidate_offers")
+}
