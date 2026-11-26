@@ -1,0 +1,42 @@
+// HRMS Offboarding, 4-Department Clearances & Alumni Directory
+
+model OffboardingExit {
+  id               String    @id @default(uuid())
+  companyId        String
+  employeeId       String
+  lastWorkingDay   DateTime  @db.Date
+  reason           String
+  itClearance      Boolean   @default(false)
+  financeClearance Boolean   @default(false)
+  managerClearance Boolean   @default(false)
+  hrClearance      Boolean   @default(false)
+  status           String    @default("IN_CLEARANCE") // INITIATED, IN_CLEARANCE, CLEARED, COMPLETED
+  notes            String?
+  createdAt        DateTime  @default(now()) @db.Timestamptz
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([companyId, status])
+  @@map("offboarding_exits")
+}
+
+model AlumniProfile {
+  id                 String    @id @default(uuid())
+  companyId          String
+  employeeId         String
+  employeeCode       String
+  fullName           String
+  personalEmail      String?
+  department         String
+  designation        String
+  joiningDate        DateTime  @db.Date
+  relievedDate       DateTime  @db.Date
+  tenureMonths       Int       @default(0)
+  relievingLetterUrl String?
+  createdAt          DateTime  @default(now()) @db.Timestamptz
+
+  @@index([companyId])
+  @@index([employeeCode])
+  @@map("alumni_profiles")
+}
