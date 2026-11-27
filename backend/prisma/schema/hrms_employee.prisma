@@ -1,31 +1,89 @@
-// HRMS Employee Master Data
+// HRMS Employee Master Data, Teams & Documents Vault
 
 model Employee {
+  id                     String                     @id @default(uuid())
+  companyId              String
+  userId                 String?                    // Optional link to User login account
+  employeeCode           String                     // e.g. EMP-001
+  firstName              String
+  lastName               String
+  email                  String
+  phone                  String?
+  avatar                 String?
+  dateOfBirth            DateTime?                  @db.Date
+  gender                 String?                    // MALE, FEMALE, OTHER
+  bloodGroup             String?                    // A+, A-, B+, B-, O+, O-, AB+, AB-
+  maritalStatus          String?                    // SINGLE, MARRIED, DIVORCED, WIDOWED
+  joiningDate            DateTime                   @db.Date
+  confirmationDate       DateTime?                  @db.Date
+  relievingDate          DateTime?                  @db.Date
+  status                 String                     @default("ACTIVE") // ACTIVE, PROBATION, NOTICE_PERIOD, TERMINATED, RESIGNED
+  employmentType         String?                    @default("FULL_TIME") // FULL_TIME, PART_TIME, CONTRACT, INTERN
+  workMode               String?                    @default("ONSITE") // ONSITE, REMOTE, HYBRID
+  probationPeriodDays    Int?                       @default(90)
+  probationEndDate       DateTime?                  @db.Date
+  probationStatus        String?                    @default("CONFIRMED") // IN_PROBATION, CONFIRMED, EXTENDED
+  noticePeriodDays       Int?                       @default(30)
+  departmentId           String?
+  designationId          String?
+  teamId                 String?
+  managerId              String?
+  emergencyContactName   String?
+  emergencyContactPhone  String?
+  emergencyContactRelation String?
+  currentAddress         Json?                      @default("{}")
+  permanentAddress       Json?                      @default("{}")
+  pan                    String?
+  aadhaar                String?
+  uan                    String?                    // EPFO Universal Account Number
+  pfNumber               String?
+  esiNumber              String?
+  bankAccountNumber      String?
+  bankIfsc               String?
+  bankName               String?
+  customFields           Json?                      @default("{}")
+  createdAt              DateTime                   @default(now()) @db.Timestamptz
+  updatedAt              DateTime                   @updatedAt @db.Timestamptz
+  createdBy              String?
+  updatedBy              String?
+  deletedAt              DateTime?                  @db.Timestamptz
+  version                Int                        @default(1)
+
+  department             Department?                @relation(fields: [departmentId], references: [id])
+  designation            Designation?               @relation(fields: [designationId], references: [id])
+  team                   Team?                      @relation("TeamMembers", fields: [teamId], references: [id])
+  ledTeams               Team[]                     @relation("TeamLead")
+  manager                Employee?                  @relation("EmployeeManager", fields: [managerId], references: [id])
+  directReports          Employee[]                 @relation("EmployeeManager")
+  documents              EmployeeDocument[]
+  attendance             AttendanceRecord[]
+  regularizations        AttendanceRegularization[]
+  leaveBalances          LeaveBalance[]
+  leaveRequests          LeaveRequest[]
+  salaryAssignments      EmployeeSalaryAssignment[]
+  payslips               Payslip[]
+  expenseClaims          ExpenseClaim[]
+
+  @@unique([companyId, employeeCode])
+  @@index([companyId])
+  @@index([companyId, email])
+  @@index([companyId, status])
+  @@index([departmentId])
+  @@index([designationId])
+  @@index([teamId])
+  @@index([managerId])
+  @@map("employees")
+}
+
+model Team {
   id                 String                     @id @default(uuid())
   companyId          String
-  userId             String?                    // Optional link to User login account
-  employeeCode       String                     // e.g. EMP-001
-  firstName          String
-  lastName           String
-  email              String
-  phone              String?
-  dateOfBirth        DateTime?                  @db.Date
-  gender             String?                    // MALE, FEMALE, OTHER
-  joiningDate        DateTime                   @db.Date
-  confirmationDate   DateTime?                  @db.Date
-  relievingDate      DateTime?                  @db.Date
-  status             String                     @default("ACTIVE") // ACTIVE, PROBATION, NOTICE_PERIOD, TERMINATED, RESIGNED
   departmentId       String?
-  designationId      String?
-  managerId          String?
-  pan                String?
-  aadhaar            String?
-  uan                String?                    // EPFO Universal Account Number
-  pfNumber           String?
-  esiNumber          String?
-  bankAccountNumber  String?
-  bankIfsc           String?
-  bankName           String?
+  teamLeadId         String?
+  name               String
+  code               String                     // e.g. CORE-DEV, MARKETING-OPS
+  description        String?
+  isActive           Boolean                    @default(true)
   customFields       Json?                      @default("{}")
   createdAt          DateTime                   @default(now()) @db.Timestamptz
   updatedAt          DateTime                   @updatedAt @db.Timestamptz
@@ -35,22 +93,37 @@ model Employee {
   version            Int                        @default(1)
 
   department         Department?                @relation(fields: [departmentId], references: [id])
-  designation        Designation?               @relation(fields: [designationId], references: [id])
-  manager            Employee?                  @relation("EmployeeManager", fields: [managerId], references: [id])
-  directReports      Employee[]                 @relation("EmployeeManager")
-  attendance         AttendanceRecord[]
-  regularizations    AttendanceRegularization[]
-  leaveBalances      LeaveBalance[]
-  leaveRequests      LeaveRequest[]
-  salaryAssignments  EmployeeSalaryAssignment[]
-  payslips           Payslip[]
-  expenseClaims      ExpenseClaim[]
+  teamLead           Employee?                  @relation("TeamLead", fields: [teamLeadId], references: [id])
+  members            Employee[]                 @relation("TeamMembers")
 
-  @@unique([companyId, employeeCode])
+  @@unique([companyId, code])
   @@index([companyId])
-  @@index([companyId, email])
-  @@index([companyId, status])
   @@index([departmentId])
-  @@index([managerId])
-  @@map("employees")
+  @@index([teamLeadId])
+  @@map("teams")
+}
+
+model EmployeeDocument {
+  id                 String                     @id @default(uuid())
+  companyId          String
+  employeeId         String
+  documentType       String                     // AADHAAR, PAN, RESUME, OFFER_LETTER, EXPERIENCE_LETTER, EDUCATION_CERTIFICATE, OTHER
+  title              String
+  fileName           String
+  fileUrl            String
+  fileSize           Int?
+  mimeType           String?
+  status             String                     @default("PENDING") // PENDING, VERIFIED, REJECTED
+  verifiedBy         String?
+  verifiedAt         DateTime?                  @db.Timestamptz
+  notes              String?
+  createdAt          DateTime                   @default(now()) @db.Timestamptz
+  updatedAt          DateTime                   @updatedAt @db.Timestamptz
+
+  employee           Employee                   @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([companyId])
+  @@index([employeeId])
+  @@index([documentType])
+  @@map("employee_documents")
 }
