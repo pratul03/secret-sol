@@ -88,6 +88,7 @@ model Department {
   parent      Department?  @relation("DepartmentHierarchy", fields: [parentId], references: [id])
   children    Department[] @relation("DepartmentHierarchy")
   employees   Employee[]
+  teams       Team[]
 
   @@unique([companyId, code])
   @@index([companyId])
