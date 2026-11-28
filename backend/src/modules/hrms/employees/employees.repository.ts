@@ -5,11 +5,16 @@ import { PrismaService } from '@/core/prisma/prisma.service';
 import {
   CreateDepartmentDto,
   CreateDesignationDto,
+  CreateEmployeeDocumentDto,
   CreateEmployeeDto,
+  CreateTeamDto,
   QueryEmployeeDto,
+  QueryTeamDto,
   UpdateDepartmentDto,
   UpdateDesignationDto,
+  UpdateEmployeeDocumentStatusDto,
   UpdateEmployeeDto,
+  UpdateTeamDto,
 } from './dto';
 
 @Injectable()
@@ -36,7 +41,7 @@ export class EmployeesRepository extends BaseRepository {
   async listDepartments(companyId: string) {
     return this.prisma.department.findMany({
       where: { companyId, deletedAt: null },
-      include: { parent: true, children: true },
+      include: { parent: true, children: true, teams: true },
       orderBy: { name: 'asc' },
     });
   }
@@ -44,7 +49,7 @@ export class EmployeesRepository extends BaseRepository {
   async findDepartmentById(companyId: string, id: string) {
     return this.prisma.department.findFirst({
       where: { id, companyId, deletedAt: null },
-      include: { parent: true, children: true },
+      include: { parent: true, children: true, teams: true },
     });
   }
 
@@ -111,6 +116,94 @@ export class EmployeesRepository extends BaseRepository {
     });
   }
 
+  // --- Teams ---
+  async createTeam(companyId: string, dto: CreateTeamDto, createdBy?: string) {
+    return this.prisma.team.create({
+      data: {
+        companyId,
+        name: dto.name,
+        code: dto.code.toUpperCase(),
+        description: dto.description,
+        departmentId: dto.departmentId,
+        teamLeadId: dto.teamLeadId,
+        customFields: (dto.customFields as Prisma.InputJsonValue) ?? {},
+        createdBy,
+      },
+      include: {
+        department: true,
+        teamLead: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+        members: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+      },
+    });
+  }
+
+  async listTeams(companyId: string, query?: QueryTeamDto) {
+    const where: Prisma.TeamWhereInput = {
+      companyId,
+      deletedAt: null,
+    };
+    if (query?.departmentId) where.departmentId = query.departmentId;
+    if (query?.teamLeadId) where.teamLeadId = query.teamLeadId;
+
+    return this.prisma.team.findMany({
+      where,
+      include: {
+        department: true,
+        teamLead: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+        members: {
+          where: { deletedAt: null },
+          select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true, status: true },
+        },
+      },
+      orderBy: { name: 'asc' },
+    });
+  }
+
+  async findTeamById(companyId: string, id: string) {
+    return this.prisma.team.findFirst({
+      where: { id, companyId, deletedAt: null },
+      include: {
+        department: true,
+        teamLead: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+        members: {
+          where: { deletedAt: null },
+          select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true, status: true },
+        },
+      },
+    });
+  }
+
+  async updateTeam(companyId: string, id: string, dto: UpdateTeamDto, updatedBy?: string) {
+    return this.prisma.team.update({
+      where: { id, companyId },
+      data: {
+        ...(dto.name && { name: dto.name }),
+        ...(dto.code && { code: dto.code.toUpperCase() }),
+        ...(dto.description !== undefined && { description: dto.description }),
+        ...(dto.departmentId !== undefined && { departmentId: dto.departmentId }),
+        ...(dto.teamLeadId !== undefined && { teamLeadId: dto.teamLeadId }),
+        ...(dto.isActive !== undefined && { isActive: dto.isActive }),
+        ...(dto.customFields && { customFields: dto.customFields as Prisma.InputJsonValue }),
+        updatedBy,
+      },
+      include: {
+        department: true,
+        teamLead: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+        members: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+      },
+    });
+  }
+
+  async deleteTeam(companyId: string, id: string, deletedBy?: string) {
+    return this.prisma.team.update({
+      where: { id, companyId },
+      data: {
+        deletedAt: new Date(),
+        updatedBy: deletedBy,
+      },
+    });
+  }
+
   // --- Employees ---
   async createEmployee(companyId: string, dto: CreateEmployeeDto, createdBy?: string) {
     return this.prisma.employee.create({
@@ -122,14 +215,29 @@ export class EmployeesRepository extends BaseRepository {
         lastName: dto.lastName,
         email: dto.email.toLowerCase(),
         phone: dto.phone,
+        avatar: dto.avatar,
         dateOfBirth: dto.dateOfBirth ? new Date(dto.dateOfBirth) : null,
         gender: dto.gender,
+        bloodGroup: dto.bloodGroup,
+        maritalStatus: dto.maritalStatus,
         joiningDate: new Date(dto.joiningDate),
         confirmationDate: dto.confirmationDate ? new Date(dto.confirmationDate) : null,
         status: 'ACTIVE',
+        employmentType: dto.employmentType ?? 'FULL_TIME',
+        workMode: dto.workMode ?? 'ONSITE',
+        probationPeriodDays: dto.probationPeriodDays ?? 90,
+        probationEndDate: dto.probationEndDate ? new Date(dto.probationEndDate) : null,
+        probationStatus: dto.probationStatus ?? 'CONFIRMED',
+        noticePeriodDays: dto.noticePeriodDays ?? 30,
         departmentId: dto.departmentId,
         designationId: dto.designationId,
+        teamId: dto.teamId,
         managerId: dto.managerId,
+        emergencyContactName: dto.emergencyContactName,
+        emergencyContactPhone: dto.emergencyContactPhone,
+        emergencyContactRelation: dto.emergencyContactRelation,
+        currentAddress: (dto.currentAddress as Prisma.InputJsonValue) ?? {},
+        permanentAddress: (dto.permanentAddress as Prisma.InputJsonValue) ?? {},
         pan: dto.pan?.toUpperCase(),
         aadhaar: dto.aadhaar,
         uan: dto.uan,
@@ -144,7 +252,8 @@ export class EmployeesRepository extends BaseRepository {
       include: {
         department: true,
         designation: true,
-        manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
+        team: true,
+        manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
       },
     });
   }
@@ -155,9 +264,38 @@ export class EmployeesRepository extends BaseRepository {
       include: {
         department: true,
         designation: true,
-        manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
+        team: {
+          include: {
+            teamLead: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+          },
+        },
+        manager: {
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            employeeCode: true,
+            email: true,
+            phone: true,
+            avatar: true,
+            designation: true,
+          },
+        },
         directReports: {
-          select: { id: true, firstName: true, lastName: true, employeeCode: true },
+          where: { deletedAt: null },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            employeeCode: true,
+            email: true,
+            avatar: true,
+            status: true,
+            designation: true,
+          },
+        },
+        documents: {
+          orderBy: { createdAt: 'desc' },
         },
       },
     });
@@ -183,6 +321,7 @@ export class EmployeesRepository extends BaseRepository {
 
     if (query.departmentId) where.departmentId = query.departmentId;
     if (query.designationId) where.designationId = query.designationId;
+    if (query.teamId) where.teamId = query.teamId;
     if (query.managerId) where.managerId = query.managerId;
     if (query.status) where.status = query.status;
 
@@ -206,7 +345,11 @@ export class EmployeesRepository extends BaseRepository {
         include: {
           department: true,
           designation: true,
-          manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true } },
+          team: true,
+          manager: { select: { id: true, firstName: true, lastName: true, employeeCode: true, avatar: true } },
+          _count: {
+            select: { directReports: true, documents: true },
+          },
         },
       }),
     ]);
@@ -222,8 +365,11 @@ export class EmployeesRepository extends BaseRepository {
         ...(dto.lastName && { lastName: dto.lastName }),
         ...(dto.email && { email: dto.email.toLowerCase() }),
         ...(dto.phone !== undefined && { phone: dto.phone }),
+        ...(dto.avatar !== undefined && { avatar: dto.avatar }),
         ...(dto.dateOfBirth && { dateOfBirth: new Date(dto.dateOfBirth) }),
         ...(dto.gender !== undefined && { gender: dto.gender }),
+        ...(dto.bloodGroup !== undefined && { bloodGroup: dto.bloodGroup }),
+        ...(dto.maritalStatus !== undefined && { maritalStatus: dto.maritalStatus }),
         ...(dto.joiningDate && { joiningDate: new Date(dto.joiningDate) }),
         ...(dto.confirmationDate !== undefined && {
           confirmationDate: dto.confirmationDate ? new Date(dto.confirmationDate) : null,
@@ -232,10 +378,24 @@ export class EmployeesRepository extends BaseRepository {
           relievingDate: dto.relievingDate ? new Date(dto.relievingDate) : null,
         }),
         ...(dto.status && { status: dto.status }),
+        ...(dto.employmentType !== undefined && { employmentType: dto.employmentType }),
+        ...(dto.workMode !== undefined && { workMode: dto.workMode }),
+        ...(dto.probationPeriodDays !== undefined && { probationPeriodDays: dto.probationPeriodDays }),
+        ...(dto.probationEndDate !== undefined && {
+          probationEndDate: dto.probationEndDate ? new Date(dto.probationEndDate) : null,
+        }),
+        ...(dto.probationStatus !== undefined && { probationStatus: dto.probationStatus }),
+        ...(dto.noticePeriodDays !== undefined && { noticePeriodDays: dto.noticePeriodDays }),
         ...(dto.departmentId !== undefined && { departmentId: dto.departmentId }),
         ...(dto.designationId !== undefined && { designationId: dto.designationId }),
+        ...(dto.teamId !== undefined && { teamId: dto.teamId }),
         ...(dto.managerId !== undefined && { managerId: dto.managerId }),
         ...(dto.userId !== undefined && { userId: dto.userId }),
+        ...(dto.emergencyContactName !== undefined && { emergencyContactName: dto.emergencyContactName }),
+        ...(dto.emergencyContactPhone !== undefined && { emergencyContactPhone: dto.emergencyContactPhone }),
+        ...(dto.emergencyContactRelation !== undefined && { emergencyContactRelation: dto.emergencyContactRelation }),
+        ...(dto.currentAddress !== undefined && { currentAddress: dto.currentAddress as Prisma.InputJsonValue }),
+        ...(dto.permanentAddress !== undefined && { permanentAddress: dto.permanentAddress as Prisma.InputJsonValue }),
         ...(dto.pan !== undefined && { pan: dto.pan?.toUpperCase() }),
         ...(dto.aadhaar !== undefined && { aadhaar: dto.aadhaar }),
         ...(dto.uan !== undefined && { uan: dto.uan }),
@@ -251,7 +411,9 @@ export class EmployeesRepository extends BaseRepository {
       include: {
         department: true,
         designation: true,
+        team: true,
         manager: true,
+        documents: true,
       },
     });
   }
@@ -264,5 +426,93 @@ export class EmployeesRepository extends BaseRepository {
         updatedBy: deletedBy,
       },
     });
+  }
+
+  // --- Employee Documents ---
+  async createDocument(companyId: string, employeeId: string, dto: CreateEmployeeDocumentDto) {
+    return this.prisma.employeeDocument.create({
+      data: {
+        companyId,
+        employeeId,
+        documentType: dto.documentType,
+        title: dto.title,
+        fileName: dto.fileName,
+        fileUrl: dto.fileUrl,
+        fileSize: dto.fileSize,
+        mimeType: dto.mimeType,
+        notes: dto.notes,
+        status: 'PENDING',
+      },
+    });
+  }
+
+  async listEmployeeDocuments(companyId: string, employeeId: string) {
+    return this.prisma.employeeDocument.findMany({
+      where: { companyId, employeeId },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async updateDocumentStatus(
+    companyId: string,
+    documentId: string,
+    dto: UpdateEmployeeDocumentStatusDto,
+    verifiedBy?: string,
+  ) {
+    return this.prisma.employeeDocument.update({
+      where: { id: documentId, companyId },
+      data: {
+        status: dto.status,
+        notes: dto.notes,
+        ...(dto.status === 'VERIFIED' && {
+          verifiedBy: verifiedBy || 'HR Admin',
+          verifiedAt: new Date(),
+        }),
+      },
+    });
+  }
+
+  async deleteDocument(companyId: string, documentId: string) {
+    return this.prisma.employeeDocument.delete({
+      where: { id: documentId, companyId },
+    });
+  }
+
+  // --- Hierarchy Tree ---
+  async getHierarchyTree(companyId: string) {
+    const allEmployees = await this.prisma.employee.findMany({
+      where: { companyId, deletedAt: null },
+      select: {
+        id: true,
+        employeeCode: true,
+        firstName: true,
+        lastName: true,
+        email: true,
+        phone: true,
+        avatar: true,
+        status: true,
+        managerId: true,
+        department: { select: { id: true, name: true, code: true } },
+        designation: { select: { id: true, name: true, level: true } },
+        team: { select: { id: true, name: true, code: true } },
+      },
+      orderBy: { joiningDate: 'asc' },
+    });
+
+    const empMap = new Map<string, any>();
+    allEmployees.forEach((emp) => {
+      empMap.set(emp.id, { ...emp, directReports: [] });
+    });
+
+    const roots: any[] = [];
+    allEmployees.forEach((emp) => {
+      if (emp.managerId && empMap.has(emp.managerId)) {
+        empMap.get(emp.managerId)!.directReports.push(empMap.get(emp.id)!);
+      } else {
+        roots.push(empMap.get(emp.id)!);
+      }
+    });
+
+    return roots;
   }
 }
