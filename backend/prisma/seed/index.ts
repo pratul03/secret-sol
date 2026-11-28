@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { Pool } from 'pg';
 import * as bcrypt from 'bcryptjs';
@@ -125,7 +125,7 @@ async function main() {
 
   // 6. Departments & Designations
   console.log('6. Seeding Departments & Designations...');
-  await prisma.department.upsert({
+  const engDept = await prisma.department.upsert({
     where: { companyId_code: { companyId: company.id, code: 'ENG' } },
     update: {},
     create: { companyId: company.id, name: 'Engineering', code: 'ENG' },
@@ -137,10 +137,46 @@ async function main() {
     create: { companyId: company.id, name: 'Finance & Accounts', code: 'FIN' },
   });
 
+  const prodDept = await prisma.department.upsert({
+    where: { companyId_code: { companyId: company.id, code: 'PROD' } },
+    update: {},
+    create: { companyId: company.id, name: 'Product & Design', code: 'PROD' },
+  });
+
+  const salesDept = await prisma.department.upsert({
+    where: { companyId_code: { companyId: company.id, code: 'SALES' } },
+    update: {},
+    create: { companyId: company.id, name: 'Sales & BD', code: 'SALES' },
+  });
+
+  const hrDept = await prisma.department.upsert({
+    where: { companyId_code: { companyId: company.id, code: 'HR' } },
+    update: {},
+    create: { companyId: company.id, name: 'Human Resources', code: 'HR' },
+  });
+
+  const ceoDesig = await prisma.designation.upsert({
+    where: { companyId_name: { companyId: company.id, name: 'Chief Executive Officer' } },
+    update: {},
+    create: { companyId: company.id, name: 'Chief Executive Officer', level: 10 },
+  });
+
   const accountantDesig = await prisma.designation.upsert({
     where: { companyId_name: { companyId: company.id, name: 'Senior Accountant' } },
     update: {},
     create: { companyId: company.id, name: 'Senior Accountant', level: 3 },
+  });
+
+  const engDesig = await prisma.designation.upsert({
+    where: { companyId_name: { companyId: company.id, name: 'Senior Backend Engineer' } },
+    update: {},
+    create: { companyId: company.id, name: 'Senior Backend Engineer', level: 4 },
+  });
+
+  const salesDesig = await prisma.designation.upsert({
+    where: { companyId_name: { companyId: company.id, name: 'Enterprise Account Executive' } },
+    update: {},
+    create: { companyId: company.id, name: 'Enterprise Account Executive', level: 3 },
   });
 
   // 7. Shifts & Holidays
@@ -318,32 +354,578 @@ async function main() {
     },
   });
 
-  // 14. HRMS Employee Sample
-  console.log('14. Seeding Sample Employee...');
-  await prisma.employee.upsert({
-    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0001' } },
+  // 14. HRMS Leadership & Functional Squads
+  console.log('14. Seeding Leadership & Functional Squads...');
+  const ceoEmp = await prisma.employee.upsert({
+    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0000' } },
     update: {},
     create: {
       companyId: company.id,
       userId: adminUser.id,
+      employeeCode: 'EMP-0000',
+      firstName: 'Aditya',
+      lastName: 'Roy',
+      email: 'aditya.roy@bizcore.io',
+      phone: '+91 98111 00000',
+      gender: 'MALE',
+      bloodGroup: 'O+',
+      maritalStatus: 'MARRIED',
+      joiningDate: new Date('2023-01-01'),
+      departmentId: engDept.id,
+      designationId: ceoDesig.id,
+      status: 'ACTIVE',
+      workMode: 'ONSITE',
+      employmentType: 'FULL_TIME',
+      probationStatus: 'CONFIRMED',
+      pan: 'ABCDE1111A',
+      aadhaar: '111122223333',
+      bankName: 'HDFC Bank',
+      bankAccountNumber: '50100111111111',
+      bankIfsc: 'HDFC0000060',
+      currentAddress: { line1: 'Penthouse 12, Indiranagar', city: 'Bengaluru', state: 'Karnataka', postalCode: '560038', country: 'India' },
+      permanentAddress: { sameAsCurrent: true },
+    },
+  });
+
+  const rahulEmp = await prisma.employee.upsert({
+    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0002' } },
+    update: { managerId: ceoEmp.id },
+    create: {
+      companyId: company.id,
+      employeeCode: 'EMP-0002',
+      firstName: 'Rahul',
+      lastName: 'Verma',
+      email: 'rahul.verma@bizcore.io',
+      phone: '+91 98200 12345',
+      gender: 'MALE',
+      bloodGroup: 'B+',
+      maritalStatus: 'MARRIED',
+      joiningDate: new Date('2024-03-01'),
+      departmentId: engDept.id,
+      designationId: engDesig.id,
+      managerId: ceoEmp.id,
+      status: 'ACTIVE',
+      workMode: 'HYBRID',
+      employmentType: 'FULL_TIME',
+      probationStatus: 'CONFIRMED',
+      pan: 'ABCPV9876R',
+      aadhaar: '888877776666',
+      bankName: 'ICICI Bank',
+      bankAccountNumber: '000201509876',
+      bankIfsc: 'ICIC0000002',
+      currentAddress: { line1: '404 Green Glen Layout, Bellandur', city: 'Bengaluru', state: 'Karnataka', postalCode: '560103', country: 'India' },
+    },
+  });
+
+  const vikramEmp = await prisma.employee.upsert({
+    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0003' } },
+    update: { managerId: ceoEmp.id },
+    create: {
+      companyId: company.id,
+      employeeCode: 'EMP-0003',
+      firstName: 'Vikram',
+      lastName: 'Mehta',
+      email: 'vikram.mehta@bizcore.io',
+      phone: '+91 98200 67890',
+      gender: 'MALE',
+      bloodGroup: 'A+',
+      maritalStatus: 'SINGLE',
+      joiningDate: new Date('2024-06-15'),
+      departmentId: salesDept.id,
+      designationId: salesDesig.id,
+      managerId: ceoEmp.id,
+      status: 'ACTIVE',
+      workMode: 'ONSITE',
+      employmentType: 'FULL_TIME',
+      probationStatus: 'CONFIRMED',
+      pan: 'ABCPM5432M',
+      aadhaar: '555544443333',
+      bankName: 'Axis Bank',
+      bankAccountNumber: '918020012345678',
+      bankIfsc: 'UTIB0000018',
+    },
+  });
+
+  const poojaEmp = await prisma.employee.upsert({
+    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0001' } },
+    update: { managerId: ceoEmp.id },
+    create: {
+      companyId: company.id,
       employeeCode: 'EMP-0001',
       firstName: 'Pooja',
       lastName: 'Sharma',
       email: 'pooja.sharma@bizcore.io',
       phone: '+91 98200 54321',
       gender: 'FEMALE',
+      bloodGroup: 'O+',
+      maritalStatus: 'MARRIED',
       dateOfBirth: new Date('1994-05-18'),
       joiningDate: new Date('2024-01-15'),
       departmentId: financeDept.id,
       designationId: accountantDesig.id,
+      managerId: ceoEmp.id,
       status: 'ACTIVE',
+      workMode: 'ONSITE',
+      employmentType: 'FULL_TIME',
+      probationStatus: 'CONFIRMED',
       pan: 'ABCPS1234D',
       aadhaar: '987654321098',
       bankName: 'HDFC Bank',
       bankAccountNumber: '50100234567890',
       bankIfsc: 'HDFC0000060',
+      emergencyContactName: 'Rajesh Sharma',
+      emergencyContactRelation: 'Spouse',
+      emergencyContactPhone: '+91 98200 99999',
     },
   });
+
+  // Seed Functional Squads / Teams
+  const coreEngTeam = await prisma.team.upsert({
+    where: { companyId_code: { companyId: company.id, code: 'CORE-ENG' } },
+    update: { teamLeadId: rahulEmp.id },
+    create: {
+      companyId: company.id,
+      name: 'Core Platform Engineering',
+      code: 'CORE-ENG',
+      description: 'Distributed ledger, ERP backend microservices, and core database architecture squad.',
+      departmentId: engDept.id,
+      teamLeadId: rahulEmp.id,
+    },
+  });
+
+  const salesOpsTeam = await prisma.team.upsert({
+    where: { companyId_code: { companyId: company.id, code: 'SALES-OPS' } },
+    update: { teamLeadId: vikramEmp.id },
+    create: {
+      companyId: company.id,
+      name: 'Growth & Enterprise Sales',
+      code: 'SALES-OPS',
+      description: 'Direct enterprise sales, deal closing, and inbound attribution syndication pipeline.',
+      departmentId: salesDept.id,
+      teamLeadId: vikramEmp.id,
+    },
+  });
+
+  // Additional Engineers reporting to Rahul (EMP-0002) in Core Platform Team
+  const snehaEmp = await prisma.employee.upsert({
+    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0004' } },
+    update: { managerId: rahulEmp.id, teamId: coreEngTeam.id },
+    create: {
+      companyId: company.id,
+      employeeCode: 'EMP-0004',
+      firstName: 'Sneha',
+      lastName: 'Patel',
+      email: 'sneha.patel@bizcore.io',
+      phone: '+91 98200 44444',
+      gender: 'FEMALE',
+      bloodGroup: 'AB+',
+      maritalStatus: 'SINGLE',
+      joiningDate: new Date('2024-08-01'),
+      departmentId: engDept.id,
+      designationId: engDesig.id,
+      managerId: rahulEmp.id,
+      teamId: coreEngTeam.id,
+      status: 'ACTIVE',
+      workMode: 'REMOTE',
+      employmentType: 'FULL_TIME',
+      probationStatus: 'CONFIRMED',
+      pan: 'ABCSP4444P',
+      aadhaar: '444433332222',
+    },
+  });
+
+  const arjunEmp = await prisma.employee.upsert({
+    where: { companyId_employeeCode: { companyId: company.id, employeeCode: 'EMP-0005' } },
+    update: { managerId: rahulEmp.id, teamId: coreEngTeam.id },
+    create: {
+      companyId: company.id,
+      employeeCode: 'EMP-0005',
+      firstName: 'Arjun',
+      lastName: 'Nair',
+      email: 'arjun.nair@bizcore.io',
+      phone: '+91 98200 55555',
+      gender: 'MALE',
+      bloodGroup: 'B-',
+      maritalStatus: 'SINGLE',
+      joiningDate: new Date('2026-01-10'),
+      departmentId: engDept.id,
+      designationId: engDesig.id,
+      managerId: rahulEmp.id,
+      teamId: coreEngTeam.id,
+      status: 'PROBATION',
+      workMode: 'HYBRID',
+      employmentType: 'FULL_TIME',
+      probationPeriodDays: 90,
+      probationStatus: 'IN_PROBATION',
+      pan: 'ABCAN5555A',
+      aadhaar: '555566667777',
+    },
+  });
+
+  // Assign Rahul, Vikram, Pooja to their respective squads
+  await prisma.employee.update({ where: { id: rahulEmp.id }, data: { teamId: coreEngTeam.id } });
+  await prisma.employee.update({ where: { id: vikramEmp.id }, data: { teamId: salesOpsTeam.id } });
+
+  // 15. Employee Documents Vault
+  console.log('15. Seeding Employee Documents Vault...');
+  const sampleDocs = [
+    {
+      employeeId: poojaEmp.id,
+      documentType: 'AADHAAR',
+      title: 'Aadhaar Card Verification',
+      fileName: 'pooja_aadhaar_verified.pdf',
+      fileUrl: 'https://storage.bizcore.io/docs/pooja_aadhaar_verified.pdf',
+      status: 'VERIFIED',
+      verifiedBy: 'HR Admin',
+      verifiedAt: new Date(),
+    },
+    {
+      employeeId: poojaEmp.id,
+      documentType: 'PAN',
+      title: 'Income Tax PAN Document',
+      fileName: 'pooja_pan_card.pdf',
+      fileUrl: 'https://storage.bizcore.io/docs/pooja_pan_card.pdf',
+      status: 'VERIFIED',
+      verifiedBy: 'HR Admin',
+      verifiedAt: new Date(),
+    },
+    {
+      employeeId: rahulEmp.id,
+      documentType: 'OFFER_LETTER',
+      title: 'Countersigned Appointment Letter',
+      fileName: 'rahul_verma_offer_letter.pdf',
+      fileUrl: 'https://storage.bizcore.io/docs/rahul_offer_letter.pdf',
+      status: 'VERIFIED',
+      verifiedBy: 'Aditya Roy (CEO)',
+      verifiedAt: new Date('2024-03-01'),
+    },
+    {
+      employeeId: arjunEmp.id,
+      documentType: 'RESUME',
+      title: 'Technical Profile & CV',
+      fileName: 'arjun_nair_frontend_cv.pdf',
+      fileUrl: 'https://storage.bizcore.io/docs/arjun_nair_cv.pdf',
+      status: 'VERIFIED',
+      verifiedBy: 'Rahul Verma (Engineering Head)',
+      verifiedAt: new Date('2026-01-10'),
+    },
+  ];
+
+  for (const doc of sampleDocs) {
+    const existing = await prisma.employeeDocument.findFirst({
+      where: { companyId: company.id, employeeId: doc.employeeId, title: doc.title },
+    });
+    if (!existing) {
+      await prisma.employeeDocument.create({
+        data: {
+          companyId: company.id,
+          employeeId: doc.employeeId,
+          documentType: doc.documentType,
+          title: doc.title,
+          fileName: doc.fileName,
+          fileUrl: doc.fileUrl,
+          fileSize: 1048576,
+          mimeType: 'application/pdf',
+          status: doc.status,
+          verifiedBy: doc.verifiedBy,
+          verifiedAt: doc.verifiedAt,
+        },
+      });
+    }
+  }
+
+  const emp2 = rahulEmp;
+  const emp3 = vikramEmp;
+
+  // 16. Recruitment & ATS Jobs (including job-101 for magic links!)
+  console.log('16. Seeding Recruitment Requisitions & Magic Links...');
+  const job1 = await prisma.jobRequisition.upsert({
+    where: { id: 'job-101' },
+    update: {
+      title: 'Senior Backend Engineer (NestJS / Prisma)',
+      status: 'PUBLISHED',
+    },
+    create: {
+      id: 'job-101',
+      companyId: company.id,
+      title: 'Senior Backend Engineer (NestJS / Prisma)',
+      department: 'Engineering',
+      location: 'Bangalore (Hybrid)',
+      type: 'Full Time',
+      openings: 3,
+      description:
+        'We are seeking a Senior Backend Engineer to architect, build, and optimize high-throughput distributed ERP services using NestJS, TypeScript, Prisma, and PostgreSQL.',
+      status: 'PUBLISHED',
+    },
+  });
+
+  const job2 = await prisma.jobRequisition.upsert({
+    where: { id: 'job-102' },
+    update: {},
+    create: {
+      id: 'job-102',
+      companyId: company.id,
+      title: 'Product Design Lead (Design Systems)',
+      department: 'Product & Design',
+      location: 'Remote',
+      type: 'Full Time',
+      openings: 1,
+      description:
+        'Lead our multi-tenant UI design system across desktop and web, creating accessible, human-centric components in Figma and Tailwind CSS.',
+      status: 'PUBLISHED',
+    },
+  });
+
+  const job3 = await prisma.jobRequisition.upsert({
+    where: { id: 'job-103' },
+    update: {},
+    create: {
+      id: 'job-103',
+      companyId: company.id,
+      title: 'Enterprise Account Executive',
+      department: 'Sales & BD',
+      location: 'Mumbai (Onsite)',
+      type: 'Full Time',
+      openings: 2,
+      description:
+        'Drive large-scale enterprise customer acquisition, orchestrate complex procurement cycles, and evangelize the BizCore ERP solution suite.',
+      status: 'PUBLISHED',
+    },
+  });
+
+  // Magic links
+  const existingLinks = await prisma.jobMagicLink.count({ where: { jobId: 'job-101' } });
+  if (existingLinks === 0) {
+    await prisma.jobMagicLink.createMany({
+      data: [
+        { companyId: company.id, jobId: job1.id, source: 'LINKEDIN' },
+        { companyId: company.id, jobId: job1.id, source: 'NAUKRI' },
+        { companyId: company.id, jobId: job1.id, source: 'INDEED' },
+        { companyId: company.id, jobId: job1.id, source: 'DIRECT' },
+      ],
+    });
+  }
+
+  // 17. Candidate Applications & Interview Scorecards
+  console.log('17. Seeding Candidate Applications & Scorecards...');
+  const app1 = await prisma.jobApplication.upsert({
+    where: { id: 'app-01' },
+    update: {},
+    create: {
+      id: 'app-01',
+      companyId: company.id,
+      jobId: job1.id,
+      candidateName: 'Aditya Rao',
+      email: 'aditya.rao@gmail.com',
+      phone: '+91 98111 22334',
+      stage: 'INTERVIEW',
+      scorecardRating: new Prisma.Decimal(4.5),
+      notes: 'Attribution: linkedin / job_post\nStrong experience with PostgreSQL query tuning.',
+    },
+  });
+
+  await prisma.jobApplication.upsert({
+    where: { id: 'app-02' },
+    update: {},
+    create: {
+      id: 'app-02',
+      companyId: company.id,
+      jobId: job1.id,
+      candidateName: 'Neha Deshmukh',
+      email: 'neha.deshmukh@outlook.com',
+      phone: '+91 98222 33445',
+      stage: 'OFFER',
+      scorecardRating: new Prisma.Decimal(4.8),
+      notes: 'Attribution: naukri / job_board\nAccepted verbal offer. Handoff to onboarding ready.',
+    },
+  });
+
+  await prisma.jobApplication.upsert({
+    where: { id: 'app-03' },
+    update: {},
+    create: {
+      id: 'app-03',
+      companyId: company.id,
+      jobId: job2.id,
+      candidateName: 'Siddharth Roy',
+      email: 'sid.roy@figma.io',
+      phone: '+91 98333 44556',
+      stage: 'SCREENING',
+      scorecardRating: new Prisma.Decimal(4.0),
+      notes: 'Attribution: indeed / cpc\nPortfolio review scheduled.',
+    },
+  });
+
+  const existingScorecard = await prisma.interviewScorecard.count({ where: { applicationId: app1.id } });
+  if (existingScorecard === 0) {
+    await prisma.interviewScorecard.create({
+      data: {
+        companyId: company.id,
+        applicationId: app1.id,
+        interviewerId: adminUser.id,
+        technicalRating: new Prisma.Decimal(4.5),
+        cultureRating: new Prisma.Decimal(4.5),
+        recommendation: 'STRONG_HIRE',
+        notes: 'High technical competence with NestJS dependency injection and Prisma transactions.',
+      },
+    });
+  }
+
+  // 18. Candidate Onboarding
+  console.log('18. Seeding Candidate Onboarding...');
+  await prisma.onboardingCandidate.upsert({
+    where: { id: 'onb-01' },
+    update: {},
+    create: {
+      id: 'onb-01',
+      companyId: company.id,
+      fullName: 'Neha Deshmukh',
+      email: 'neha.deshmukh@outlook.com',
+      phone: '+91 98222 33445',
+      roleTitle: 'Senior Backend Engineer',
+      department: 'Engineering',
+      joiningDate: new Date('2026-03-01'),
+      stage: 'OFFER_SIGNED',
+    },
+  });
+
+  await prisma.onboardingCandidate.upsert({
+    where: { id: 'onb-02' },
+    update: {},
+    create: {
+      id: 'onb-02',
+      companyId: company.id,
+      fullName: 'Suresh Menon',
+      email: 'suresh.menon@techcorp.in',
+      phone: '+91 98333 44556',
+      roleTitle: 'Product Manager (Core ERP)',
+      department: 'Product & Design',
+      joiningDate: new Date('2026-03-15'),
+      stage: 'DOCS_UPLOADED',
+    },
+  });
+
+  await prisma.onboardingCandidate.upsert({
+    where: { id: 'onb-03' },
+    update: {},
+    create: {
+      id: 'onb-03',
+      companyId: company.id,
+      fullName: 'Kavita Patel',
+      email: 'kavita.patel@gmail.com',
+      phone: '+91 98444 55667',
+      roleTitle: 'Talent Acquisition Specialist',
+      department: 'Human Resources',
+      joiningDate: new Date('2026-03-05'),
+      stage: 'INVITE_SENT',
+    },
+  });
+
+  // 19. Performance Cycle & Appraisal Reviews
+  console.log('19. Seeding Performance Cycle & Reviews...');
+  const cycle = await prisma.performanceCycle.upsert({
+    where: { id: 'cycle-2026' },
+    update: {},
+    create: {
+      id: 'cycle-2026',
+      companyId: company.id,
+      name: 'FY2026 Annual Performance Cycle',
+      startDate: new Date('2026-01-01'),
+      endDate: new Date('2026-12-31'),
+      status: 'ACTIVE',
+    },
+  });
+
+  await prisma.performanceReview.upsert({
+    where: { cycleId_employeeId: { cycleId: cycle.id, employeeId: emp2.id } },
+    update: {},
+    create: {
+      companyId: company.id,
+      cycleId: cycle.id,
+      employeeId: emp2.id,
+      selfRating: new Prisma.Decimal(4.0),
+      managerRating: new Prisma.Decimal(4.2),
+      finalRating: new Prisma.Decimal(4.1),
+      status: 'MANAGER_REVIEW',
+      comments: 'Consistently delivers clean code and mentors junior devs.',
+    },
+  });
+
+  await prisma.probationReview.upsert({
+    where: { id: 'prob-01' },
+    update: {},
+    create: {
+      id: 'prob-01',
+      companyId: company.id,
+      employeeId: emp2.id,
+      dueDate: new Date('2026-03-01'),
+      status: 'CONFIRMED',
+      managerComments: 'Probation completed with stellar marks.',
+    },
+  });
+
+  // 20. Offboarding Exits & Alumni
+  console.log('20. Seeding Offboarding Exits & Alumni...');
+  await prisma.offboardingExit.upsert({
+    where: { id: 'exit-01' },
+    update: {},
+    create: {
+      id: 'exit-01',
+      companyId: company.id,
+      employeeId: emp3.id,
+      lastWorkingDay: new Date('2026-03-10'),
+      reason: 'Career Opportunity',
+      itClearance: true,
+      financeClearance: false,
+      managerClearance: true,
+      hrClearance: false,
+      status: 'IN_CLEARANCE',
+      notes: 'Handover in progress with regional sales team.',
+    },
+  });
+
+  await prisma.alumniProfile.upsert({
+    where: { id: 'alumni-01' },
+    update: {},
+    create: {
+      id: 'alumni-01',
+      companyId: company.id,
+      employeeId: 'emp-legacy-01',
+      employeeCode: 'EMP-0003',
+      fullName: 'Sameer Joshi',
+      personalEmail: 'sameer.joshi@gmail.com',
+      department: 'Finance & Accounts',
+      designation: 'Senior Accountant',
+      joiningDate: new Date('2024-01-01'),
+      relievedDate: new Date('2025-12-31'),
+      tenureMonths: 24,
+    },
+  });
+
+  // 21. Global Payroll Formula & Config
+  console.log('21. Seeding Global Payroll Config...');
+  await prisma.payrollGlobalConfig.upsert({
+    where: { companyId: company.id },
+    update: {},
+    create: {
+      companyId: company.id,
+      basicPct: new Prisma.Decimal(50),
+      hraPct: new Prisma.Decimal(50),
+      pfPct: new Prisma.Decimal(12),
+      pfCap: new Prisma.Decimal(1800),
+      esiPct: new Prisma.Decimal(0.75),
+      esiThreshold: new Prisma.Decimal(21000),
+      professionalTax: new Prisma.Decimal(200),
+      customAllowances: [
+        { id: 'ca-1', name: 'Performance Bonus', type: 'PERCENTAGE', value: 10 },
+        { id: 'ca-2', name: 'Internet & Remote Allowance', type: 'FLAT', value: 1500 },
+      ],
+      customDeductions: [
+        { id: 'cd-1', name: 'Staff Welfare Fund', type: 'FLAT', value: 250 },
+      ],
+    },
+  });
+
 
   console.log('\n🎉 BizCore Flagship Database Seed Completed Successfully!');
   console.log('👉 Default Login Credentials:');
