@@ -13,6 +13,11 @@ export class QueryEmployeeDto extends PaginationQueryDto {
   @IsUUID()
   designationId?: string;
 
+  @ApiPropertyOptional({ description: 'Filter by team UUID' })
+  @IsOptional()
+  @IsUUID()
+  teamId?: string;
+
   @ApiPropertyOptional({ description: 'Filter by manager employee UUID' })
   @IsOptional()
   @IsUUID()

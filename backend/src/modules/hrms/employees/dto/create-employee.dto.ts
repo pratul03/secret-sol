@@ -3,12 +3,14 @@ import {
   IsDateString,
   IsEmail,
   IsIn,
+  IsInt,
   IsNotEmpty,
   IsObject,
   IsOptional,
   IsString,
   IsUUID,
   Matches,
+  Min,
 } from 'class-validator';
 
 export class CreateEmployeeDto {
@@ -37,6 +39,11 @@ export class CreateEmployeeDto {
   @IsString()
   phone?: string;
 
+  @ApiPropertyOptional({ example: 'https://images.unsplash.com/photo-1...' })
+  @IsOptional()
+  @IsString()
+  avatar?: string;
+
   @ApiPropertyOptional({ example: '1995-08-15' })
   @IsOptional()
   @IsDateString()
@@ -46,6 +53,16 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsIn(['MALE', 'FEMALE', 'OTHER'])
   gender?: string;
+
+  @ApiPropertyOptional({ example: 'O+' })
+  @IsOptional()
+  @IsString()
+  bloodGroup?: string;
+
+  @ApiPropertyOptional({ enum: ['SINGLE', 'MARRIED', 'DIVORCED', 'WIDOWED'] })
+  @IsOptional()
+  @IsIn(['SINGLE', 'MARRIED', 'DIVORCED', 'WIDOWED'])
+  maritalStatus?: string;
 
   @ApiProperty({ example: '2026-01-15' })
   @IsNotEmpty()
@@ -57,6 +74,38 @@ export class CreateEmployeeDto {
   @IsDateString()
   confirmationDate?: string;
 
+  @ApiPropertyOptional({ enum: ['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERN'] })
+  @IsOptional()
+  @IsIn(['FULL_TIME', 'PART_TIME', 'CONTRACT', 'INTERN'])
+  employmentType?: string;
+
+  @ApiPropertyOptional({ enum: ['ONSITE', 'REMOTE', 'HYBRID'] })
+  @IsOptional()
+  @IsIn(['ONSITE', 'REMOTE', 'HYBRID'])
+  workMode?: string;
+
+  @ApiPropertyOptional({ example: 90 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  probationPeriodDays?: number;
+
+  @ApiPropertyOptional({ example: '2026-04-15' })
+  @IsOptional()
+  @IsDateString()
+  probationEndDate?: string;
+
+  @ApiPropertyOptional({ enum: ['IN_PROBATION', 'CONFIRMED', 'EXTENDED'] })
+  @IsOptional()
+  @IsIn(['IN_PROBATION', 'CONFIRMED', 'EXTENDED'])
+  probationStatus?: string;
+
+  @ApiPropertyOptional({ example: 30 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  noticePeriodDays?: number;
+
   @ApiPropertyOptional({ description: 'Department UUID' })
   @IsOptional()
   @IsUUID()
@@ -66,6 +115,11 @@ export class CreateEmployeeDto {
   @IsOptional()
   @IsUUID()
   designationId?: string;
+
+  @ApiPropertyOptional({ description: 'Team UUID' })
+  @IsOptional()
+  @IsUUID()
+  teamId?: string;
 
   @ApiPropertyOptional({ description: 'Reporting Manager Employee UUID' })
   @IsOptional()
@@ -77,6 +131,34 @@ export class CreateEmployeeDto {
   @IsUUID()
   userId?: string;
 
+  // Emergency Contact
+  @ApiPropertyOptional({ example: 'Priya Sharma' })
+  @IsOptional()
+  @IsString()
+  emergencyContactName?: string;
+
+  @ApiPropertyOptional({ example: '+91 9876543211' })
+  @IsOptional()
+  @IsString()
+  emergencyContactPhone?: string;
+
+  @ApiPropertyOptional({ example: 'Spouse' })
+  @IsOptional()
+  @IsString()
+  emergencyContactRelation?: string;
+
+  // Addresses
+  @ApiPropertyOptional({ description: 'Current residential address' })
+  @IsOptional()
+  @IsObject()
+  currentAddress?: Record<string, unknown>;
+
+  @ApiPropertyOptional({ description: 'Permanent address' })
+  @IsOptional()
+  @IsObject()
+  permanentAddress?: Record<string, unknown>;
+
+  // Statutory Credentials
   @ApiPropertyOptional({ example: 'ABCDE1234F', description: 'Indian PAN number' })
   @IsOptional()
   @IsString()
