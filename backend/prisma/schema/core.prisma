@@ -36,6 +36,7 @@ model Company {
   outboxEvents   Outbox[]
   featureSettings FeatureSetting[]
   documentSequences DocumentSequence[]
+  workspaceRecords WorkspaceRecord[]
 
   @@map("companies")
 }
@@ -329,4 +330,27 @@ model DocumentSequence {
   @@unique([companyId, entityType, prefix, fiscalYear])
   @@index([companyId])
   @@map("document_sequences")
+}
+
+model WorkspaceRecord {
+  id          String    @id @default(uuid())
+  companyId   String
+  moduleKey   String
+  code        String
+  title       String
+  owner       String
+  meta        String    @default("")
+  status      String    @default("ACTIVE")
+  notes       String?
+  payload     Json?     @default("{}")
+  createdAt   DateTime  @default(now()) @db.Timestamptz
+  updatedAt   DateTime  @updatedAt @db.Timestamptz
+  createdBy   String?
+  updatedBy   String?
+  deletedAt   DateTime? @db.Timestamptz
+
+  company     Company   @relation(fields: [companyId], references: [id])
+
+  @@index([companyId, moduleKey, deletedAt])
+  @@map("workspace_records")
 }
