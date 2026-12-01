@@ -9,7 +9,7 @@ export const appConfig = registerAs('app', () => ({
   corsOrigins: [process.env['APP_URL'] ?? 'http://localhost:3000'],
   logLevel: (process.env['LOG_LEVEL'] ?? 'info') as 'trace' | 'debug' | 'info' | 'warn' | 'error',
   swaggerEnabled: process.env['SWAGGER_ENABLED'] !== 'false',
-  clientName: process.env['CLIENT_NAME'] ?? 'BizCore',
+  clientName: process.env['CLIENT_NAME'] ?? 'solERP',
   defaultCurrency: process.env['DEFAULT_CURRENCY'] ?? 'INR',
   defaultTimezone: process.env['DEFAULT_TIMEZONE'] ?? 'Asia/Kolkata',
 }));
