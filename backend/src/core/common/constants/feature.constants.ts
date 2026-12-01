@@ -8,6 +8,8 @@ export interface FeatureDefinition {
 
 export const FEATURE = {
   CORE: { code: 100, key: 'core', requires: [] },
+  INBOX: { code: 105, key: 'inbox', requires: [100] },
+  PORTALS: { code: 110, key: 'portals', requires: [100] },
   HR_EMPLOYEE: { code: 201, key: 'hr.employee', requires: [100] },
   HR_ATTENDANCE: { code: 202, key: 'hr.attendance', requires: [201] },
   HR_LEAVE: { code: 203, key: 'hr.leave', requires: [201] },
@@ -19,6 +21,7 @@ export const FEATURE = {
   CRM_CONTRACTS: { code: 303, key: 'crm.contracts', requires: [302] },
   SALES: { code: 401, key: 'sales', requires: [100] },
   INVENTORY: { code: 402, key: 'inventory', requires: [100] },
+  FIELD_SERVICE: { code: 450, key: 'field_service', requires: [100] },
   PURCHASE: { code: 501, key: 'purchase', requires: [100] },
   MANUFACTURING: { code: 601, key: 'manufacturing', requires: [402, 501] },
   LOGISTICS: { code: 701, key: 'logistics', requires: [401] },
