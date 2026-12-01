@@ -65,8 +65,8 @@ async function bootstrap() {
   const swaggerEnabled = configService.get<boolean>('app.swaggerEnabled') ?? true;
   if (swaggerEnabled) {
     const swaggerConfig = new DocumentBuilder()
-      .setTitle('BizCore ERP API')
-      .setDescription('Modular monolithic REST API for BizCore ERP, CRM, and HRMS')
+      .setTitle('solERP API')
+      .setDescription('Modular monolithic REST API for solERP ERP, CRM, HRMS, and Field Service')
       .setVersion('1.0.0')
       .addBearerAuth(
         {
@@ -100,7 +100,7 @@ async function bootstrap() {
   const port = configService.get<number>('app.port') || 4000;
   await app.listen(port);
 
-  logger.log(`🚀 BizCore backend running on: http://localhost:${port}`);
+  logger.log(`🚀 solERP backend running on: http://localhost:${port}`);
   logger.log(`📚 Swagger documentation at: http://localhost:${port}/api/docs`);
 }
 
