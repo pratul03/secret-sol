@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { useRouter } from 'next/navigation';
-import { Building2, Lock, Mail, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { Lock, Mail, Loader2, ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { SolErpLogo } from '@/components/custom/SolErpLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -42,23 +43,18 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center p-4 bg-muted/30">
+    <div className="flex min-h-screen items-center justify-center p-4">
       <div className="w-full max-w-md space-y-6">
         {/* Brand Banner */}
-        <div className="flex flex-col items-center text-center space-y-2">
-          <div className="h-12 w-12 rounded-xl bg-primary flex items-center justify-center text-primary-foreground shadow-md">
-            <Building2 className="h-7 w-7" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">
-            BizCore ERP
-          </h1>
+        <div className="flex flex-col items-center text-center space-y-2.5">
+          <SolErpLogo size="lg" />
           <p className="text-xs text-muted-foreground">
-            Flagship Enterprise Resource, CRM & HRMS Platform
+            Horizon Suite — Unified ERP, CRM, HRMS &amp; Field Service
           </p>
         </div>
 
         {/* Login Card */}
-        <Card className="border border-border shadow-sm bg-card">
+        <Card className="border border-white/80 dark:border-white/10 shadow-xl bg-white/75 dark:bg-[#302a32]/80 backdrop-blur-2xl rounded-2xl">
           <CardHeader className="space-y-1">
             <CardTitle className="text-lg">Sign In</CardTitle>
             <CardDescription className="text-xs">
