@@ -26,7 +26,7 @@ export class EmailService implements OnModuleInit {
     this.defaultFrom =
       this.configService.get<string>('email.from') ||
       this.configService.get<string>('email.smtp.user') ||
-      'noreply@bizcore.io';
+      'noreply@solerp.io';
 
     // 1. Initialize SMTP (Active by default, e.g. Gmail)
     if (this.provider === 'smtp') {
@@ -190,7 +190,7 @@ export class EmailService implements OnModuleInit {
     grandTotal: number,
     downloadUrl: string,
   ) {
-    const subject = `Invoice ${invoiceNumber} from BizCore`;
+    const subject = `Invoice ${invoiceNumber} from solERP`;
     const html = `
       <div style="font-family: sans-serif; padding: 20px;">
         <h2>Tax Invoice: ${invoiceNumber}</h2>
