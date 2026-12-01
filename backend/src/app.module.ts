@@ -18,11 +18,13 @@ import { PdfModule } from '@/core/pdf';
 import { EmailModule } from '@/core/email';
 import { RedisPluginModule } from '@/core/plugins/redis';
 import { AskModule } from '@/core/ask';
+import { WorkspaceRecordsModule } from '@/core/workspace-records/workspace-records.module';
 import { ErpModule } from '@/modules/erp';
 import { HrmsModule } from '@/modules/hrms';
 import { CrmModule } from '@/modules/crm';
 import { AnalyticsModule } from '@/modules/analytics';
 import { ProjectsModule } from '@/modules/projects';
+import { FieldServiceModule } from '@/modules/field-service/field-service.module';
 
 @Module({
   imports: [
@@ -43,6 +45,7 @@ import { ProjectsModule } from '@/modules/projects';
     PdfModule,
     EmailModule,
     AskModule,
+    WorkspaceRecordsModule,
 
     // ERP Subsystems
     ErpModule,
@@ -56,6 +59,7 @@ import { ProjectsModule } from '@/modules/projects';
     // Projects & Analytics Subsystems
     ProjectsModule,
     AnalyticsModule,
+    FieldServiceModule,
 
     // Rate Limiting (120 req / min default)
     ThrottlerModule.forRoot([
