@@ -74,20 +74,20 @@ export class PdfService {
   <meta charset="utf-8" />
   <title>Tax Invoice - ${data.invoiceNumber}</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1f2937; margin: 0; padding: 24px; font-size: 13px; line-height: 1.4; }
-    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #2563eb; padding-bottom: 16px; margin-bottom: 20px; }
-    .badge { background: #eff6ff; color: #1d4ed8; font-weight: bold; padding: 4px 10px; border-radius: 4px; display: inline-block; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #2a262c; margin: 0; padding: 24px; font-size: 13px; line-height: 1.4; }
+    .header { display: flex; justify-content: space-between; border-bottom: 2px solid #dc471a; padding-bottom: 16px; margin-bottom: 20px; }
+    .badge { background: #fff0e6; color: #bc411c; font-weight: bold; padding: 4px 10px; border-radius: 6px; display: inline-block; }
     table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-    th { background: #f9fafb; padding: 10px 8px; text-align: left; font-size: 11px; text-transform: uppercase; color: #6b7280; border-bottom: 2px solid #e5e7eb; }
+    th { background: #f9f7f8; padding: 10px 8px; text-align: left; font-size: 11px; text-transform: uppercase; color: #746e76; border-bottom: 2px solid #e5e7eb; }
     .summary-box { float: right; width: 280px; margin-top: 20px; }
     .summary-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f3f4f6; }
-    .total-row { font-size: 16px; font-weight: bold; color: #1e40af; border-top: 2px solid #e5e7eb; padding-top: 8px; }
+    .total-row { font-size: 16px; font-weight: bold; color: #bc411c; border-top: 2px solid #e5e7eb; padding-top: 8px; }
   </style>
 </head>
 <body>
   <div class="header">
     <div>
-      <h2 style="margin: 0 0 4px 0; color: #1e3a8a;">${data.companyName}</h2>
+      <h2 style="margin: 0 0 4px 0; color: #2a262c;">${data.companyName}</h2>
       <div>${data.companyAddress ?? ''}</div>
       ${data.companyGstin ? `<div><strong>GSTIN:</strong> ${data.companyGstin}</div>` : ''}
     </div>
@@ -172,15 +172,15 @@ export class PdfService {
   <meta charset="utf-8" />
   <title>Payslip - ${data.employeeName} (${data.month}/${data.year})</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #1f2937; padding: 24px; font-size: 13px; line-height: 1.4; }
-    .box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 16px; margin-bottom: 16px; }
+    body { font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #2a262c; padding: 24px; font-size: 13px; line-height: 1.4; }
+    .box { border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
     .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   </style>
 </head>
 <body>
-  <div style="text-align: center; border-bottom: 2px solid #059669; padding-bottom: 12px; margin-bottom: 16px;">
-    <h2 style="margin: 0; color: #065f46;">PAYSLIP</h2>
-    <div style="font-weight: 600; color: #4b5563;">For the month of ${data.month}/${data.year}</div>
+  <div style="text-align: center; border-bottom: 2px solid #dc471a; padding-bottom: 12px; margin-bottom: 16px;">
+    <h2 style="margin: 0; color: #bc411c;">PAYSLIP</h2>
+    <div style="font-weight: 600; color: #746e76;">For the month of ${data.month}/${data.year}</div>
   </div>
 
   <div class="box">
