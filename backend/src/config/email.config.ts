@@ -15,5 +15,5 @@ export const emailConfig = registerAs('email', () => ({
     accessKey: process.env.S3_ACCESS_KEY || '',
     secretKey: process.env.S3_SECRET_KEY || '',
   },
-  from: process.env.EMAIL_FROM || process.env.SMTP_USER || 'noreply@bizcore.io',
+  from: process.env.EMAIL_FROM || process.env.SMTP_USER || 'noreply@solerp.io',
 }));
