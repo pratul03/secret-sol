@@ -1,4 +1,4 @@
-import { IsBoolean, IsEmail, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsEmail, IsIn, IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
 
 export class UpdateCompanyDto {
   @IsString()
@@ -102,4 +102,42 @@ export class CreateBranchDto {
   @IsBoolean()
   @IsOptional()
   isHQ?: boolean;
+}
+
+export class UpdateThemePreferencesDto {
+  @IsIn(['light', 'dark', 'system'])
+  @IsOptional()
+  mode?: 'light' | 'dark' | 'system';
+
+  @IsString()
+  @IsOptional()
+  preset?: string;
+
+  @IsString()
+  @IsOptional()
+  accent?: string;
+
+  @IsString()
+  @IsOptional()
+  primary?: string;
+
+  @IsString()
+  @IsOptional()
+  darkAccent?: string;
+
+  @IsString()
+  @IsOptional()
+  logoUrl?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  compactSidebar?: boolean;
+}
+
+export class ToggleFeatureModuleDto {
+  @IsNumber()
+  featureCode!: number;
+
+  @IsBoolean()
+  isEnabled!: boolean;
 }
