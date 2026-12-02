@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomDateCalendar } from '@/components/custom';
 import {
   Select,
   SelectContent,
@@ -113,22 +114,32 @@ export function ApplyLeaveModal({ open, onOpenChange, onSuccess }: ApplyLeaveMod
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label htmlFor="startDate">From Date *</Label>
-              <Input
-                id="startDate"
-                type="date"
+              <CustomDateCalendar
                 value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                required
+                onChange={(d) => {
+                  if (d instanceof Date) {
+                    const yyyy = d.getFullYear();
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    setStartDate(`${yyyy}-${mm}-${dd}`);
+                  }
+                }}
+                placeholder="From date"
               />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="endDate">To Date *</Label>
-              <Input
-                id="endDate"
-                type="date"
+              <CustomDateCalendar
                 value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                required
+                onChange={(d) => {
+                  if (d instanceof Date) {
+                    const yyyy = d.getFullYear();
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    setEndDate(`${yyyy}-${mm}-${dd}`);
+                  }
+                }}
+                placeholder="To date"
               />
             </div>
           </div>
