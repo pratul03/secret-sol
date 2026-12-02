@@ -117,7 +117,7 @@ export function OfferLetterModal({
             </div>
             <div className="text-right">
               <span className="text-[11px] font-mono text-emerald-600 font-semibold block">
-                DIGITALLY VERIFIED VIA BIZCORE ESIGN
+                DIGITALLY VERIFIED VIA SOLERP ESIGN
               </span>
               <p className="text-muted-foreground">Candidate Acceptance</p>
             </div>
