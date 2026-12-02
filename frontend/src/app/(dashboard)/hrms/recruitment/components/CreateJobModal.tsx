@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomDateCalendar } from '@/components/custom';
 import { Textarea } from '@/components/ui/textarea';
 import {
   Select,
@@ -489,12 +490,19 @@ export function CreateJobModal({ open, onOpenChange, onSuccess }: CreateJobModal
                     <Label htmlFor="deadline" className="text-xs font-semibold">
                       Application Closing Date
                     </Label>
-                    <Input
-                      id="deadline"
-                      type="date"
+                    <CustomDateCalendar
                       value={deadline}
-                      onChange={(e) => setDeadline(e.target.value)}
-                      className="h-9 text-xs"
+                      onChange={(d) => {
+                        if (d instanceof Date) {
+                          const yyyy = d.getFullYear();
+                          const mm = String(d.getMonth() + 1).padStart(2, '0');
+                          const dd = String(d.getDate()).padStart(2, '0');
+                          setDeadline(`${yyyy}-${mm}-${dd}`);
+                        } else {
+                          setDeadline('');
+                        }
+                      }}
+                      placeholder="Select closing date"
                     />
                   </div>
 
