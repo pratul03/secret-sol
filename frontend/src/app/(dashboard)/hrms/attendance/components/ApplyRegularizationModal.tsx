@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomDateCalendar } from '@/components/custom';
 import { useCreateRegularization } from '@/queries/hrms.queries';
 import { toast } from 'sonner';
 import { Clock } from 'lucide-react';
@@ -77,12 +78,17 @@ export function ApplyRegularizationModal({
         <form onSubmit={handleSubmit} className="space-y-4 py-2">
           <div className="space-y-1.5">
             <Label htmlFor="regDate">Date of Attendance *</Label>
-            <Input
-              id="regDate"
-              type="date"
+            <CustomDateCalendar
               value={date}
-              onChange={(e) => setDate(e.target.value)}
-              required
+              onChange={(d) => {
+                if (d instanceof Date) {
+                  const yyyy = d.getFullYear();
+                  const mm = String(d.getMonth() + 1).padStart(2, '0');
+                  const dd = String(d.getDate()).padStart(2, '0');
+                  setDate(`${yyyy}-${mm}-${dd}`);
+                }
+              }}
+              placeholder="Select date of attendance"
             />
           </div>
 
