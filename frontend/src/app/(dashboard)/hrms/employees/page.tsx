@@ -89,16 +89,19 @@ export default function EmployeesPage() {
   const deleteTeamMutation = useDeleteTeam();
 
   const handleOpenDetail = (emp: EmployeeItem) => {
+    setIsFormOpen(false);
     setSelectedEmployee(emp);
     setIsDetailOpen(true);
   };
 
   const handleOpenCreate = () => {
+    setIsDetailOpen(false);
     setFormInitialData(null);
     setIsFormOpen(true);
   };
 
   const handleOpenEdit = (emp: EmployeeItem) => {
+    setIsDetailOpen(false);
     setFormInitialData(emp);
     setIsFormOpen(true);
   };
@@ -310,32 +313,54 @@ export default function EmployeesPage() {
         id: 'actions',
         header: 'Actions',
         cell: ({ row }) => (
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="h-8 w-8 p-0 cursor-pointer">
-                <MoreHorizontal className="h-4 w-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              <DropdownMenuLabel>Employee Actions</DropdownMenuLabel>
-              <DropdownMenuItem onClick={() => handleOpenDetail(row.original)} className="cursor-pointer">
-                <ExternalLink className="h-3.5 w-3.5 mr-2" />
-                View Full Profile
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => handleOpenEdit(row.original)} className="cursor-pointer">
-                <Edit2 className="h-3.5 w-3.5 mr-2" />
-                Edit Profile
-              </DropdownMenuItem>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem
-                onClick={() => handleDelete(row.original)}
-                className="text-destructive cursor-pointer"
-              >
-                <Trash2 className="h-3.5 w-3.5 mr-2" />
-                Delete Profile
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <div onClick={(e) => e.stopPropagation()}>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 w-8 p-0 cursor-pointer"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <MoreHorizontal className="h-4 w-4" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-48" onClick={(e) => e.stopPropagation()}>
+                <DropdownMenuLabel>Employee Actions</DropdownMenuLabel>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenDetail(row.original);
+                  }}
+                  className="cursor-pointer"
+                >
+                  <ExternalLink className="h-3.5 w-3.5 mr-2" />
+                  View Full Profile
+                </DropdownMenuItem>
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenEdit(row.original);
+                  }}
+                  className="cursor-pointer"
+                >
+                  <Edit2 className="h-3.5 w-3.5 mr-2" />
+                  Edit Profile
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleDelete(row.original);
+                  }}
+                  className="text-destructive cursor-pointer"
+                >
+                  <Trash2 className="h-3.5 w-3.5 mr-2" />
+                  Delete Profile
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
         ),
       },
     ],
