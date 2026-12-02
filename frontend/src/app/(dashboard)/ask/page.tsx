@@ -18,7 +18,7 @@ export default function AskAiPage() {
     {
       role: 'assistant',
       content:
-        'Hello! I am BizCore AI, your enterprise intelligence co-pilot. You can ask me questions about revenue figures, employee records, pending invoices, or supply chain bottlenecks.',
+        'Hello! I am Ask solERP, your enterprise intelligence co-pilot. You can ask me questions about revenue figures, employee records, pending invoices, or supply chain bottlenecks.',
     },
   ]);
   const [input, setInput] = React.useState('');
