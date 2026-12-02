@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomDateCalendar } from '@/components/custom';
 import { useShifts, useCreateWorkShift, useHolidays, useCreateHoliday } from '@/queries/hrms.queries';
 import { Clock, Calendar, Plus, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -204,12 +205,19 @@ export function ShiftHolidayModal({ open, onOpenChange }: ShiftHolidayModalProps
                 </div>
                 <div className="space-y-1">
                   <Label htmlFor="holDate" className="text-xs">Date *</Label>
-                  <Input
-                    id="holDate"
-                    type="date"
+                  <CustomDateCalendar
                     value={holidayDate}
-                    onChange={(e) => setHolidayDate(e.target.value)}
-                    required
+                    onChange={(d) => {
+                      if (d instanceof Date) {
+                        const yyyy = d.getFullYear();
+                        const mm = String(d.getMonth() + 1).padStart(2, '0');
+                        const dd = String(d.getDate()).padStart(2, '0');
+                        setHolidayDate(`${yyyy}-${mm}-${dd}`);
+                      } else {
+                        setHolidayDate('');
+                      }
+                    }}
+                    placeholder="Select holiday date"
                   />
                 </div>
               </div>
