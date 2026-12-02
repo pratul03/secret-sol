@@ -12,6 +12,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { CustomDateCalendar } from '@/components/custom';
 import {
   Select,
   SelectContent,
@@ -124,12 +125,17 @@ export function CreateExpenseClaimModal({
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="expDate">Expense Date *</Label>
-              <Input
-                id="expDate"
-                type="date"
+              <CustomDateCalendar
                 value={claimDate}
-                onChange={(e) => setClaimDate(e.target.value)}
-                required
+                onChange={(d) => {
+                  if (d instanceof Date) {
+                    const yyyy = d.getFullYear();
+                    const mm = String(d.getMonth() + 1).padStart(2, '0');
+                    const dd = String(d.getDate()).padStart(2, '0');
+                    setClaimDate(`${yyyy}-${mm}-${dd}`);
+                  }
+                }}
+                placeholder="Select expense date"
               />
             </div>
           </div>
