@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans, Roboto_Mono, Lora } from 'next/font/google';
+import { Inter, Roboto_Mono, Lora } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/layout/Providers';
 
-const fontSans = Plus_Jakarta_Sans({
+const fontSans = Inter({
   variable: '--font-sans',
   subsets: ['latin'],
 });
@@ -19,9 +19,9 @@ const fontSerif = Lora({
 });
 
 export const metadata: Metadata = {
-  title: 'BizCore ERP — Enterprise Resource & Operations Platform',
+  title: 'solERP — Horizon Enterprise Platform',
   description:
-    'All-in-one standalone ERP, CRM, and HRMS for modern enterprises.',
+    'Unified ERP, CRM, HRMS, Field Service, and Analytics platform.',
 };
 
 export default function RootLayout({
@@ -51,7 +51,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col bg-background text-foreground font-sans">
+      <body className="min-h-full flex flex-col text-foreground font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>
