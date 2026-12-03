@@ -20,7 +20,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       <AuthHydrator>
         {children}
         <CommandPalette />
-        <Toaster position="top-right" richColors closeButton />
+        <Toaster position="bottom-center" richColors closeButton />
       </AuthHydrator>
     </QueryClientProvider>
   );
