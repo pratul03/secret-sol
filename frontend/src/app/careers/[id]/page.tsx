@@ -203,7 +203,7 @@ export default function CareerJobDetailPage() {
             <div className="h-8 w-8 rounded-lg bg-primary text-primary-foreground flex items-center justify-center font-bold">
               B
             </div>
-            <span>BizCore Global Careers</span>
+            <span>solERP Global Careers</span>
           </Link>
           <Link href="/careers">
             <Button variant="ghost" size="sm" className="gap-1.5 text-xs text-muted-foreground">
