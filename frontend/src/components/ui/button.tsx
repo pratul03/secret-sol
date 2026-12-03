@@ -5,25 +5,26 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-semibold ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl text-xs font-semibold ring-offset-background transition-all duration-200 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-3.5 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90 shadow-2xs",
+        default:
+          "bg-gradient-to-b from-[#f46732] to-[#dc471a] text-white hover:from-[#dc471a] hover:to-[#ce4115] shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_10px_rgba(213,80,33,0.18)]",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-2xs",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border border-border bg-white/75 dark:bg-card/80 backdrop-blur-md hover:bg-accent hover:text-accent-foreground",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
+        ghost: "hover:bg-white/60 dark:hover:bg-white/10 hover:text-foreground",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-8 px-3 py-1.5 text-xs font-semibold rounded-lg",
-        sm: "h-7 px-2.5 text-[11px] font-medium rounded-md",
-        lg: "h-9.5 px-4 text-sm font-semibold rounded-lg",
-        icon: "h-7.5 w-7.5 rounded-lg",
+        default: "h-9 px-3.5 py-1.5 text-xs font-semibold rounded-xl",
+        sm: "h-7.5 px-2.5 text-[11px] font-medium rounded-lg",
+        lg: "h-10 px-5 text-sm font-semibold rounded-xl",
+        icon: "h-8 w-8 rounded-xl",
       },
     },
     defaultVariants: {
