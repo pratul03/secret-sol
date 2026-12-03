@@ -274,8 +274,17 @@ export function DynamicModularTable<TData>({
                             ''
                           : rendered;
 
+                      const isActionCell =
+                        cell.column.id === 'actions' ||
+                        cell.column.id.toLowerCase().includes('action') ||
+                        cell.column.id === 'select';
+
                       return (
-                        <TableCell key={cell.id} className="py-3 px-4 text-xs">
+                        <TableCell
+                          key={cell.id}
+                          className="py-3 px-4 text-xs"
+                          onClick={isActionCell ? (e) => e.stopPropagation() : undefined}
+                        >
                           {safeContent}
                         </TableCell>
                       );
