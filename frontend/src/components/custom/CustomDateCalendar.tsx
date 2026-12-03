@@ -88,7 +88,13 @@ export function CustomDateCalendar({
     if (!value) return undefined;
     if (value instanceof Date) return value;
     if (typeof value === 'string') {
-      const d = new Date(value);
+      const d = /^\d{4}-\d{2}-\d{2}$/.test(value)
+        ? new Date(
+            Number(value.substring(0, 4)),
+            Number(value.substring(5, 7)) - 1,
+            Number(value.substring(8, 10))
+          )
+        : new Date(value);
       return isNaN(d.getTime()) ? undefined : d;
     }
     return undefined;
