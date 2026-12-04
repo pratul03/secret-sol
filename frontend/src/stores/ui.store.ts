@@ -7,6 +7,7 @@ export interface BreadcrumbItem {
 
 interface UiState {
   sidebarCollapsed: boolean;
+  subnavCollapsed: boolean;
   mobileSidebarOpen: boolean;
   commandPaletteOpen: boolean;
   activeModule: string | null;
@@ -14,6 +15,8 @@ interface UiState {
   theme: 'light' | 'dark';
   toggleSidebar: () => void;
   setSidebarCollapsed: (collapsed: boolean) => void;
+  toggleSubnav: () => void;
+  setSubnavCollapsed: (collapsed: boolean) => void;
   setMobileSidebarOpen: (open: boolean) => void;
   setCommandPaletteOpen: (open: boolean) => void;
   setActiveModule: (module: string | null) => void;
@@ -24,6 +27,7 @@ interface UiState {
 
 export const useUiStore = create<UiState>((set, get) => ({
   sidebarCollapsed: false,
+  subnavCollapsed: false,
   mobileSidebarOpen: false,
   commandPaletteOpen: false,
   activeModule: 'dashboard',
@@ -34,6 +38,11 @@ export const useUiStore = create<UiState>((set, get) => ({
     set((state) => ({ sidebarCollapsed: !state.sidebarCollapsed })),
 
   setSidebarCollapsed: (collapsed) => set({ sidebarCollapsed: collapsed }),
+
+  toggleSubnav: () =>
+    set((state) => ({ subnavCollapsed: !state.subnavCollapsed })),
+
+  setSubnavCollapsed: (collapsed) => set({ subnavCollapsed: collapsed }),
 
   setMobileSidebarOpen: (open) => set({ mobileSidebarOpen: open }),
 
