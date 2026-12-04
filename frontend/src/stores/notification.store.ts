@@ -24,7 +24,7 @@ export const useNotificationStore = create<NotificationState>((set) => ({
   notifications: [
     {
       id: 'notif-1',
-      title: 'Welcome to BizCore',
+      title: 'Welcome to solERP Horizon',
       message: 'System initialization complete. All enterprise modules active.',
       type: 'info',
       timestamp: '2026-11-20T00:00:00.000Z',
