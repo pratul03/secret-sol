@@ -1,0 +1,134 @@
+Frame,Module or theme,Width,Height
+001 Overview,Overview,1440,1117
+002 Approvals,Inbox,1440,1060
+003 Notifications,Inbox,1440,1060
+004 My tasks,Inbox,1440,1060
+005 Calendar,Calendar,1440,1060
+006 Pipeline,CRM,1440,1060
+007 Leads,CRM,1440,1060
+008 Accounts,CRM,1440,1060
+009 Contacts,CRM,1440,1060
+010 Activities,CRM,1440,1060
+011 Contracts,CRM,1440,1060
+012 Renewals,CRM,1440,1060
+013 Quotations,Sales,1440,1060
+014 Sales orders,Sales,1440,1060
+015 Delivery notes,Sales,1440,1060
+016 Invoices,Sales,1440,1060
+017 Credit notes,Sales,1440,1060
+018 Receipts,Sales,1440,1060
+019 Price lists,Sales,1440,1060
+020 Dispatch,Field service,1440,1060
+021 Schedule,Field service,1440,1060
+022 Work orders,Field service,1440,1060
+023 Support tickets,Field service,1440,1060
+024 Sites,Field service,1440,1060
+025 Assets,Field service,1440,1060
+026 Maintenance,Field service,1440,1060
+027 Inspections,Field service,1440,1060
+028 Service reports,Field service,1440,1060
+029 Engineers,Field service,1440,1060
+030 SLA monitor,Field service,1440,1060
+031 Stock,Inventory,1440,1060
+032 Warehouses,Inventory,1440,1060
+033 Transfers,Inventory,1440,1060
+034 Reservations,Inventory,1440,1060
+035 Serial numbers,Inventory,1440,1060
+036 Batches,Inventory,1440,1060
+037 Cycle counts,Inventory,1440,1060
+038 Returns,Inventory,1440,1060
+039 Tools,Inventory,1440,1060
+040 Requisitions,Purchasing,1440,1060
+041 Supplier quotes,Purchasing,1440,1060
+042 Purchase orders,Purchasing,1440,1060
+043 Goods receipts,Purchasing,1440,1060
+044 Vendor bills,Purchasing,1440,1060
+045 Suppliers,Purchasing,1440,1060
+046 Debit notes,Purchasing,1440,1060
+047 General ledger,Finance,1440,1060
+048 Journals,Finance,1440,1060
+049 Chart of accounts,Finance,1440,1060
+050 Receivables,Finance,1440,1060
+051 Payables,Finance,1440,1060
+052 Bank reconciliation,Finance,1440,1060
+053 Cash flow,Finance,1440,1060
+054 Budgets,Finance,1440,1060
+055 Fixed assets,Finance,1440,1060
+056 Taxes,Finance,1440,1060
+057 Period close,Finance,1440,1060
+058 Currencies,Finance,1440,1060
+059 Employees,HRMS,1440,1060
+060 Attendance,HRMS,1440,1060
+061 Shifts,HRMS,1440,1060
+062 Leave,HRMS,1440,1060
+063 Expenses,HRMS,1440,1060
+064 Payroll,HRMS,1440,1060
+065 Payslips,HRMS,1440,1060
+066 Hiring,HRMS,1440,1060
+067 Candidates,HRMS,1440,1060
+068 Onboarding,HRMS,1440,1060
+069 Offboarding,HRMS,1440,1060
+070 Performance,HRMS,1440,1060
+071 Training,HRMS,1440,1060
+072 Certifications,HRMS,1440,1060
+073 Departments,HRMS,1440,1060
+074 Projects,Projects,1440,1060
+075 Task board,Projects,1440,1060
+076 Milestones,Projects,1440,1060
+077 Timesheets,Projects,1440,1060
+078 Project costs,Projects,1440,1060
+079 Production orders,Manufacturing,1440,1060
+080 Bill of materials,Manufacturing,1440,1060
+081 Work centers,Manufacturing,1440,1060
+082 Routing,Manufacturing,1440,1060
+083 Material planning,Manufacturing,1440,1060
+084 Quality checks,Manufacturing,1440,1060
+085 Scrap,Manufacturing,1440,1060
+086 Shipments,Logistics,1440,1060
+087 Trips,Logistics,1440,1060
+088 Vehicles,Logistics,1440,1060
+089 Drivers,Logistics,1440,1060
+090 Proof of delivery,Logistics,1440,1060
+091 Return pickups,Logistics,1440,1060
+092 Insights,Reports,1440,1060
+093 Profit and loss,Reports,1440,1060
+094 Balance sheet,Reports,1440,1060
+095 Trial balance,Reports,1440,1060
+096 Service metrics,Reports,1440,1060
+097 Sales forecast,Reports,1440,1060
+098 Report builder,Reports,1440,1060
+099 Scheduled reports,Reports,1440,1060
+100 Ask solERP,Reports,1440,1060
+101 My workspace,Portals,1440,1060
+102 My attendance,Portals,1440,1060
+103 My leave,Portals,1440,1060
+104 My expenses,Portals,1440,1060
+105 My payslips,Portals,1440,1060
+106 Customer portal,Portals,1440,1060
+107 My tickets,Portals,1440,1060
+108 My invoices,Portals,1440,1060
+109 Careers,Portals,1440,1060
+110 Organization,Settings,1440,1060
+111 Branches,Settings,1440,1060
+112 Users,Settings,1440,1060
+113 Roles,Settings,1440,1060
+114 Security,Settings,1440,1060
+115 Modules,Settings,1440,1264
+116 Approval rules,Settings,1440,1060
+117 Templates,Settings,1440,1060
+118 Custom fields,Settings,1440,1060
+119 Numbering,Settings,1440,1060
+120 Integrations,Settings,1440,1060
+121 API keys,Settings,1440,1060
+122 Webhooks,Settings,1440,1060
+123 Audit log,Settings,1440,1060
+124 Preferences,Settings,1440,1060
+125 Sign in,Settings,1440,1060
+126 Overview · Dark,Dark,1440,1117
+127 Employees · Dark,Dark,1440,1060
+128 Dispatch · Dark,Dark,1440,1060
+129 Pipeline · Dark,Dark,1440,1060
+130 Stock · Dark,Dark,1440,1060
+131 Payroll · Dark,Dark,1440,1060
+132 Invoices · Dark,Dark,1440,1060
+133 Insights · Dark,Dark,1440,1060
